@@ -14,7 +14,8 @@
     "workforce": "Workforce",
     "compliance": "Compliance",
     "menu": "Menu",
-    "pin": "Pin menu open"
+    "pin": "Pin menu open",
+    "home": "Home"
   },
   "bands": {
     "red": "Red",
@@ -76,5 +77,29 @@
     "a2": "Accounting quota needs review",
     "a3": "2 contracts renew automatically next month"
   },
-  "gauge": "Position across Nitaqat bands"
+  "gauge": "Position across Nitaqat bands",
+  "landing": {
+    "open": "Open simulator",
+    "kicker": "For HR and government relations teams in Saudi Arabia",
+    "title": "Know your Nitaqat band before it changes",
+    "lead": "Test hires and resignations against your 26-week average, and see how many Saudi hires your next band needs.",
+    "services": "Services",
+    "servicesLead": "The simulator works today on demo data. The other services are being built.",
+    "available": "Available",
+    "stats": "Demo company today",
+    "ratio": "Saudization",
+    "band": "Band",
+    "employees": "Employees",
+    "needed": "Saudi hires to High Green",
+    "stepsTitle": "How to use the simulator",
+    "s1": "Pick your economic activity",
+    "s2": "Add hires or resignations",
+    "s3": "Read your band and forecast",
+    "footer": "An independent product, not affiliated with any government body. Demo figures are not for compliance use.",
+    "d_simulator": "Your band today, after a change, and over the next 52 weeks.",
+    "d_roster": "Import Qiwa and GOSI exports and flag gaps.",
+    "d_professions": "Saudization progress for each restricted profession.",
+    "d_calendar": "Iqama, work permit, passport and contract dates.",
+    "d_copilot": "Labor law answers with article citations."
+  }
 }

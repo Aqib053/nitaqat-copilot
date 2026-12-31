@@ -3,9 +3,7 @@ import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Sidebar } from "@/components/dashboard/sidebar";
 import { themeScript } from "@/components/dashboard/theme";
-import { Topbar } from "@/components/dashboard/topbar";
 import { DirectionProvider } from "@/components/ui/direction";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -42,13 +40,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="min-h-full font-sans">
         <NextIntlClientProvider>
           <DirectionProvider direction={dir}>
-            <div className="flex min-h-screen flex-col md:flex-row">
-              <Sidebar />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <Topbar />
-                <main className="flex-1 p-4 md:p-8">{children}</main>
-              </div>
-            </div>
+            {children}
           </DirectionProvider>
         </NextIntlClientProvider>
       </body>

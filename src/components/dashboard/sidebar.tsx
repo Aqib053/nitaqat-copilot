@@ -7,10 +7,10 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { Link } from "@/i18n/navigation";
 import { isNavPinned, onRootClassChange, toggleNav } from "./theme";
 
-type Item = { key: string; icon: LucideIcon; href?: "/" };
+type Item = { key: string; icon: LucideIcon; href?: "/simulator" };
 
 const GROUPS: { title: string; items: Item[] }[] = [
-  { title: "overview", items: [{ key: "simulator", icon: Gauge, href: "/" }] },
+  { title: "overview", items: [{ key: "simulator", icon: Gauge, href: "/simulator" }] },
   {
     title: "workforce",
     items: [
@@ -39,17 +39,24 @@ function Nav({ rail, onNavigate }: { rail?: boolean; onNavigate?: () => void }) 
 
   return (
     <>
-      <p className="flex h-16 shrink-0 items-center gap-3 overflow-hidden border-b px-4 font-semibold whitespace-nowrap">
+      <Link
+        href="/"
+        onClick={onNavigate}
+        title={t("home")}
+        className="flex h-16 shrink-0 items-center gap-3 overflow-hidden border-b px-4 font-semibold whitespace-nowrap"
+      >
         <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
           <Gauge className="size-4" />
         </span>
         <span className={fade}>{t("brand")}</span>
-      </p>
-      <nav aria-label={t("menu")} className="flex-1 space-y-4 overflow-x-hidden overflow-y-auto p-3">
+      </Link>
+      <nav aria-label={t("menu")} className="flex-1 space-y-1 overflow-x-hidden overflow-y-auto p-3">
         {GROUPS.map((group) => (
           <div key={group.title} className="space-y-1">
-            <p className={`px-3 pb-1 text-xs font-medium whitespace-nowrap text-muted-foreground ${fade}`}>
-              {t(group.title)}
+            {/* Fixed height, so icons stay put: a divider when shrunk, the title when open. */}
+            <p className="relative flex h-6 items-center px-3 text-xs font-medium whitespace-nowrap text-muted-foreground">
+              <span className={fade}>{t(group.title)}</span>
+              {rail && <span aria-hidden className="absolute inset-x-2 hidden h-px bg-border rail:block" />}
             </p>
             {group.items.map(({ key, icon: Icon, href }) =>
               href ? (
@@ -59,13 +66,13 @@ function Nav({ rail, onNavigate }: { rail?: boolean; onNavigate?: () => void }) 
                   onClick={onNavigate}
                   aria-current="page"
                   title={t(key)}
-                  className={`${row} bg-sidebar-accent font-medium text-sidebar-accent-foreground before:absolute before:inset-y-2 before:start-0 before:w-0.5 before:rounded-full before:bg-primary`}
+                  className={`${row} bg-primary/12 font-medium text-primary`}
                 >
                   <Icon className="size-4 shrink-0" />
                   <span className={fade}>{t(key)}</span>
                 </Link>
               ) : (
-                <span key={key} title={`${t(key)} (${t("soon")})`} className={`${row} text-muted-foreground`}>
+                <span key={key} title={`${t(key)} (${t("soon")})`} className={`${row} text-muted-foreground transition-colors hover:bg-muted`}>
                   <Icon className="size-4 shrink-0" />
                   <span className={fade}>{t(key)}</span>
                   <span className={`ms-auto text-xs ${fade}`}>{t("soon")}</span>
