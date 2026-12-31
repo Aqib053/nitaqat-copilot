@@ -133,6 +133,7 @@
 }
 :root { color-scheme: light; }
 .dark { color-scheme: dark; }
+html { scroll-behavior: smooth; }
 
 /* Landing page motion. */
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }

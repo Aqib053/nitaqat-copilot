@@ -58,14 +58,27 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4">
-          <p className="me-auto flex items-center gap-3 font-semibold">
-            <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <Gauge className="size-4" />
+        {/* Equal side columns keep the links centred whatever the sides hold. */}
+        <div className="flex h-18 items-center justify-between gap-4 px-4 md:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <p className="flex items-center gap-3 text-lg font-semibold">
+            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <Gauge className="size-5" />
             </span>
-            <span className="max-sm:sr-only">{nav("brand")}</span>
+            <span className="truncate max-sm:sr-only">{nav("brand")}</span>
           </p>
-          <Controls />
+          <nav aria-label={nav("menu")} className="flex gap-1 text-sm font-medium max-lg:hidden">
+            {([["#services", t("services")], ["#how", t("howItWorks")]] as const).map(([href, label]) => (
+              <a key={href} href={href} className="rounded-full px-4 py-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex items-center justify-end gap-2">
+            <Controls />
+            <Link href="/simulator" className="ms-2 flex h-10 items-center rounded-full bg-primary px-5 text-sm font-semibold whitespace-nowrap text-primary-foreground transition hover:opacity-90 max-md:hidden">
+              {t("open")}
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -104,7 +117,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-20">
+        <section id="services" className="mx-auto max-w-6xl scroll-mt-18 px-4 py-20">
           <div className="reveal text-center">
             <h2 className="text-3xl font-bold">{t("services")}</h2>
             <p className="mt-2 text-muted-foreground">{t("servicesLead")}</p>
@@ -140,7 +153,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           </ul>
         </section>
 
-        <section className="border-t bg-card">
+        <section id="how" className="scroll-mt-18 border-t bg-card">
           <div className="mx-auto max-w-6xl px-4 py-20 text-center">
             <h2 className="reveal text-3xl font-bold">{t("stepsTitle")}</h2>
             <ol className="mt-10 grid gap-8 md:grid-cols-3">

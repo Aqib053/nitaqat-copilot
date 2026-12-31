@@ -33,7 +33,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
 
   return (
     // The theme script edits the class before React loads.
-    <html lang={locale} dir={dir} className={`${font.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang={locale} dir={dir} className={`${font.variable} h-full antialiased`} suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

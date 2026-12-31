@@ -100,6 +100,7 @@
     "d_roster": "Import Qiwa and GOSI exports and flag gaps.",
     "d_professions": "Saudization progress for each restricted profession.",
     "d_calendar": "Iqama, work permit, passport and contract dates.",
-    "d_copilot": "Labor law answers with article citations."
+    "d_copilot": "Labor law answers with article citations.",
+    "howItWorks": "How it works"
   }
 }
