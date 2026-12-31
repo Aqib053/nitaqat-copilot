@@ -10,9 +10,6 @@
     "calendar": "Compliance calendar",
     "copilot": "Labor law assistant",
     "soon": "Soon",
-    "overview": "Overview",
-    "workforce": "Workforce",
-    "compliance": "Compliance",
     "menu": "Menu",
     "home": "Home"
   },
@@ -34,7 +31,7 @@
   "chart": {
     "rolling": "26-week average",
     "instant": "Point in time",
-    "minimum": "{band} minimum"
+    "minimum": "{band} minimum {value}"
   },
   "simulator": {
     "title": "Nitaqat simulator",
@@ -43,7 +40,6 @@
     "today": "Today (26-week average)",
     "atEffective": "On the day changes apply",
     "settled": "26-week average on {date}",
-    "units": "Saudi units {saudi}, expat units {expat}",
     "whatIf": "Scenario",
     "presets": {
       "hireMix": "Hire 3 Saudis + 12 expats",
@@ -69,7 +65,13 @@
     "home": "Home",
     "breadcrumb": "Breadcrumb",
     "examples": "Examples",
-    "delta": "{value} pts vs today"
+    "position": "Saudization position",
+    "measure": "Measure",
+    "saudization": "Saudization",
+    "band": "Band",
+    "saudiUnits": "Saudi units",
+    "expatUnits": "Expat units",
+    "change": "Change from today (points)"
   },
   "topbar": {
     "company": "Demo Contracting Co.",
@@ -79,8 +81,7 @@
     "demo": "Sample alerts, not live data",
     "a1": "3 Iqamas expire within 30 days",
     "a2": "Accounting quota needs review",
-    "a3": "2 contracts renew automatically next month",
-    "demoAccount": "Demo account"
+    "a3": "2 contracts renew automatically next month"
   },
   "gauge": "Position across Nitaqat bands",
   "landing": {

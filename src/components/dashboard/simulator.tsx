@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Slider } from "@/components/ui/slider";
 import { Link } from "@/i18n/navigation";
 import { curvesFor, MOCK_AS_OF, MOCK_EMPLOYEES, SECTORS, type Sector } from "@/lib/mock/company";
 import {
@@ -21,9 +20,7 @@ import {
   type Band,
   type Snapshot,
 } from "@/lib/nitaqat/nitaqatCalculator";
-import { AnimatedPercent } from "./animated-percent";
 import { BandBadge } from "./band-badge";
-import { BandGauge } from "./band-gauge";
 import { formatDate } from "./format-date";
 import { ForecastChart } from "./forecast-chart";
 import { Panel } from "./panel";
@@ -37,8 +34,13 @@ const PRESETS: Record<string, Changes & { delayed: boolean }> = {
 };
 const NEXT_MONTH = "2027-01-31";
 const TARGET_DATES = ["2027-03-31", "2027-06-30", "2027-09-30", "2027-12-31"];
-const selectClass = "h-10 w-full rounded-md border border-input bg-card px-2 text-sm";
-const label = "text-sm font-medium";
+const selectClass = "h-10 w-full rounded-sm border border-input bg-card px-2 text-sm";
+const inputClass = "h-10 rounded-sm bg-card";
+const label = "block text-sm font-medium";
+const MAX_CHANGE = 50;
+const cell = "px-4 py-3 text-start max-sm:px-3";
+/** Columns a phone can do without, so the band stays in view. */
+const wide = "max-sm:hidden";
 
 export function Simulator() {
   const t = useTranslations("simulator");
@@ -72,63 +74,52 @@ export function Simulator() {
     maxHires: 500,
   });
 
-  const kpi = (title: string, s: Snapshot, compare: boolean) => {
-    // Round both first, so the difference matches the two numbers on screen.
-    const delta = (Math.round(s.ratio * 100) - Math.round(today.ratio * 100)) / 100;
-    return (
-      <div className="space-y-3 p-5">
-        <h2 className="text-sm font-medium text-muted-foreground">{title}</h2>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="text-4xl font-semibold tracking-tight tabular-nums">
-            <AnimatedPercent value={s.ratio} />
-          </p>
-          <BandBadge key={bandOf(s, curves)} band={bandOf(s, curves)} />
-        </div>
-        <BandGauge ratio={s.ratio} minimums={thresholds(s.saudiUnits + s.expatUnits, curves)} />
-        <div className="flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
-          <span>{t("units", { saudi: s.saudiUnits.toFixed(1), expat: s.expatUnits.toFixed(1) })}</span>
-          {compare && (
-            <span
-              className={`font-medium ${delta > 0 ? "text-primary" : delta < 0 ? "text-red-600 dark:text-red-400" : ""}`}
-            >
-              {t("delta", { value: `\u2066${delta > 0 ? "+" : ""}${delta.toFixed(2)}\u2069` })}
-            </span>
-          )}
-        </div>
-      </div>
-    );
-  };
+  const rows: [string, Snapshot][] = [
+    [t("today"), today],
+    [t("atEffective"), after],
+    [t("settled", { date: formatDate(settledDate, locale) }), settled],
+  ];
+  // Round first, so the difference matches the two numbers on screen.
+  const change = (s: Snapshot) => (Math.round(s.ratio * 100) - Math.round(today.ratio * 100)) / 100;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 animate-in fade-in duration-500">
-      <header className="space-y-3">
-        <nav aria-label={t("breadcrumb")} className="flex items-center gap-1 text-sm text-muted-foreground">
-          <Link href="/" className="hover:text-primary hover:underline">{t("home")}</Link>
-          <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
-          <span aria-current="page">{t("title")}</span>
-        </nav>
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
-          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
-        </div>
-        <p role="note" className="flex items-start gap-2 rounded-md border border-s-4 border-amber-500/40 border-s-amber-500 bg-amber-500/10 px-3 py-2 text-sm">
-          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-          {t("disclaimer")}
-        </p>
+    <div className="space-y-5">
+      <nav aria-label={t("breadcrumb")} className="flex items-center gap-1 text-sm text-muted-foreground">
+        <Link href="/" className="text-primary hover:underline">{t("home")}</Link>
+        <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
+        <span aria-current="page">{t("title")}</span>
+      </nav>
+
+      <header className="space-y-1 border-b pb-4">
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
       </header>
 
-      <section className="grid divide-y overflow-hidden rounded-lg border bg-card shadow-xs md:grid-cols-3 md:divide-x md:divide-y-0">
-        {kpi(t("today"), today, false)}
-        {kpi(t("atEffective"), after, true)}
-        {kpi(t("settled", { date: formatDate(settledDate, locale) }), settled, true)}
-      </section>
+      <p role="note" className="flex items-start gap-2 rounded-sm border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-sm">
+        <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
+        {t("disclaimer")}
+      </p>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[20rem_1fr]">
-        <Panel
-          title={t("whatIf")}
-          action={
+      <Panel
+        title={t("whatIf")}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-muted-foreground">{t("examples")}</span>
+            {Object.entries(PRESETS).map(([key, { delayed: later, ...preset }]) => (
+              <Button
+                key={key}
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setChanges(preset);
+                  setDelayed(later);
+                }}
+              >
+                {t(`presets.${key}`)}
+              </Button>
+            ))}
             <Button
-              variant="ghost"
+              variant="link"
               size="sm"
               onClick={() => {
                 setChanges(EMPTY);
@@ -137,116 +128,133 @@ export function Simulator() {
             >
               {t("reset")}
             </Button>
-          }
-        >
-          <div className="space-y-5">
-            <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground">{t("examples")}</p>
-              <div className="flex flex-wrap gap-2">
-                {Object.entries(PRESETS).map(([key, { delayed: later, ...preset }]) => (
-                  <Button
-                    key={key}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setChanges(preset);
-                      setDelayed(later);
-                    }}
-                  >
-                    {t(`presets.${key}`)}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            <label className="block space-y-1.5">
-              <span className={label}>{t("sector")}</span>
-              <select className={selectClass} value={sector} onChange={(e) => setSector(e.target.value as Sector)}>
-                {SECTORS.map((s) => (
-                  <option key={s} value={s}>
-                    {sectors(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="block space-y-1.5">
-              <span className={label}>{t("when")}</span>
-              <select
-                className={selectClass}
-                value={delayed ? "next" : "now"}
-                onChange={(e) => setDelayed(e.target.value === "next")}
-              >
-                <option value="now">{t("now")}</option>
-                <option value="next">{t("nextMonth")}</option>
-              </select>
-            </label>
-
-            <div className="space-y-4 border-y py-4">
-              {(Object.keys(EMPTY) as (keyof Changes)[]).map((key) => (
-                <div key={key} className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className={label}>{t(key)}</span>
-                    <span className="min-w-10 rounded-md border bg-muted/50 px-2 py-0.5 text-center text-sm font-semibold tabular-nums">
-                      {changes[key]}
-                    </span>
-                  </div>
-                  <Slider
-                    thumbLabel={t(key)}
-                    min={0}
-                    max={50}
-                    value={[changes[key]]}
-                    onValueChange={(v) =>
-                      setChanges((c) => ({ ...c, [key]: Array.isArray(v) ? v[0] : v }))
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-
-            <label className="block space-y-1.5">
-              <span className={label}>{t("wage")}</span>
-              <Input className="h-10" type="number" min={0} step={500} value={wage} onChange={(e) => setWage(Number(e.target.value))} />
-            </label>
           </div>
-        </Panel>
+        }
+      >
+        <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <label className="space-y-1.5 lg:col-span-2">
+            <span className={label}>{t("sector")}</span>
+            <select className={selectClass} value={sector} onChange={(e) => setSector(e.target.value as Sector)}>
+              {SECTORS.map((s) => (
+                <option key={s} value={s}>
+                  {sectors(s)}
+                </option>
+              ))}
+            </select>
+          </label>
 
-        <div className="min-w-0 space-y-6">
-          <Panel title={t("forecast")}>
-            <ForecastChart points={points} minimums={thresholds(settled.saudiUnits + settled.expatUnits, curves)} />
-          </Panel>
+          <label className="space-y-1.5">
+            <span className={label}>{t("when")}</span>
+            <select
+              className={selectClass}
+              value={delayed ? "next" : "now"}
+              onChange={(e) => setDelayed(e.target.value === "next")}
+            >
+              <option value="now">{t("now")}</option>
+              <option value="next">{t("nextMonth")}</option>
+            </select>
+          </label>
 
-          <Panel title={t("requiredTitle")} hint={t("requiredHint")}>
-            <div className="space-y-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="space-y-1.5">
-                  <span className={label}>{t("targetBand")}</span>
-                  <select className={selectClass} value={targetBand} onChange={(e) => setTargetBand(e.target.value as Band)}>
-                    {BANDS.slice(1).map((b) => (
-                      <option key={b} value={b}>
-                        {bands(b)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="space-y-1.5">
-                  <span className={label}>{t("targetDate")}</span>
-                  <select className={selectClass} value={targetDate} onChange={(e) => setTargetDate(e.target.value)}>
-                    {TARGET_DATES.map((d) => (
-                      <option key={d} value={d}>
-                        {formatDate(d, locale)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <p className="rounded-md border border-s-4 border-s-primary bg-primary/8 px-4 py-3 text-lg font-semibold" aria-live="polite">
-                {required === null ? t("unreachable") : t("required", { count: required })}
-              </p>
-            </div>
-          </Panel>
+          <label className="space-y-1.5">
+            <span className={label}>{t("wage")}</span>
+            <Input className={inputClass} type="number" min={0} step={500} value={wage} onChange={(e) => setWage(Number(e.target.value))} />
+          </label>
+
+          {(Object.keys(EMPTY) as (keyof Changes)[]).map((key) => (
+            <label key={key} className="space-y-1.5">
+              <span className={label}>{t(key)}</span>
+              <Input
+                className={inputClass}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={MAX_CHANGE}
+                value={changes[key]}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => {
+                  const n = Math.min(MAX_CHANGE, Math.max(0, Math.floor(Number(e.target.value) || 0)));
+                  setChanges((c) => ({ ...c, [key]: n }));
+                }}
+              />
+            </label>
+          ))}
         </div>
-      </div>
+      </Panel>
+
+      <Panel title={t("position")} flush>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="border-b text-muted-foreground">
+              <tr>
+                {["measure", "saudization", "band", "saudiUnits", "expatUnits", "change"].map((key) => (
+                  <th key={key} scope="col" className={`${cell} font-medium ${["saudiUnits", "expatUnits", "change"].includes(key) ? wide : ""}`}>
+                    {t(key)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y tabular-nums" aria-live="polite">
+              {rows.map(([name, row], i) => (
+                <tr key={i}>
+                  <th scope="row" className={`${cell} font-medium`}>{name}</th>
+                  <td className={`${cell} text-lg font-semibold`}>
+                    <span dir="ltr">{row.ratio.toFixed(2)}%</span>
+                  </td>
+                  <td className={cell}>
+                    <span className="whitespace-nowrap">
+                      <BandBadge band={bandOf(row, curves)} />
+                    </span>
+                  </td>
+                  <td className={`${cell} ${wide}`}>{row.saudiUnits.toFixed(1)}</td>
+                  <td className={`${cell} ${wide}`}>{row.expatUnits.toFixed(1)}</td>
+                  <td className={`${cell} ${wide}`}>
+                    {i === 0 ? (
+                      "–"
+                    ) : (
+                      <span dir="ltr" className={change(row) < 0 ? "text-red-700 dark:text-red-400" : ""}>
+                        {change(row) > 0 ? "+" : ""}
+                        {change(row).toFixed(2)}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+
+      <Panel title={t("forecast")}>
+        <ForecastChart points={points} minimums={thresholds(settled.saudiUnits + settled.expatUnits, curves)} />
+      </Panel>
+
+      <Panel title={t("requiredTitle")} hint={t("requiredHint")}>
+        <div className="grid items-end gap-4 md:grid-cols-[1fr_1fr_2fr]">
+          <label className="space-y-1.5">
+            <span className={label}>{t("targetBand")}</span>
+            <select className={selectClass} value={targetBand} onChange={(e) => setTargetBand(e.target.value as Band)}>
+              {BANDS.slice(1).map((b) => (
+                <option key={b} value={b}>
+                  {bands(b)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1.5">
+            <span className={label}>{t("targetDate")}</span>
+            <select className={selectClass} value={targetDate} onChange={(e) => setTargetDate(e.target.value)}>
+              {TARGET_DATES.map((d) => (
+                <option key={d} value={d}>
+                  {formatDate(d, locale)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <p className="flex min-h-10 items-center rounded-sm border border-primary/40 bg-primary/8 px-3 py-2 font-semibold" aria-live="polite">
+            {required === null ? t("unreachable") : t("required", { count: required })}
+          </p>
+        </div>
+      </Panel>
     </div>
   );
 }

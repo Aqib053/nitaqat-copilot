@@ -71,7 +71,7 @@ export function ForecastChart({
         {bandNames.map((band) => (
           <li key={band} className="flex items-center gap-1.5">
             <span aria-hidden className="w-4 border-t-2 border-dashed" style={{ borderColor: BAND_COLORS[band] }} />
-            {t("minimum", { band: bands(band) })}
+            {t("minimum", { band: bands(band), value: `\u2066${minimums[band].toFixed(2)}%\u2069` })}
           </li>
         ))}
       </ul>
