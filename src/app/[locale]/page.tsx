@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BandBadge } from "@/components/dashboard/band-badge";
+import { BandGauge } from "@/components/dashboard/band-gauge";
 import { Controls } from "@/components/dashboard/controls";
 import { HeaderNav } from "@/components/landing/header-nav";
 import { Skyline } from "@/components/landing/skyline";
@@ -10,7 +11,7 @@ import { Logo, Wordmark } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { curvesFor, MOCK_AS_OF, MOCK_EMPLOYEES } from "@/lib/mock/company";
-import { addDays, bandOf, requiredSaudiHires, rollingAverage, snapshot } from "@/lib/nitaqat/nitaqatCalculator";
+import { addDays, bandOf, requiredSaudiHires, rollingAverage, snapshot, thresholds } from "@/lib/nitaqat/nitaqatCalculator";
 
 const SERVICES = [
   ["simulator", Gauge],
@@ -122,42 +123,54 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <h2 className={heading}>{t("services")}</h2>
             <p className="mt-2 text-muted-foreground">{t("servicesLead")}</p>
           </div>
-          <div className="reveal mt-6 overflow-hidden rounded-lg border bg-card">
-            <div aria-hidden className="flex justify-between border-b bg-muted px-5 py-2 text-xs font-semibold text-muted-foreground">
-              <span>{t("service")}</span>
-              <span>{t("status")}</span>
-            </div>
-            <ul className="divide-y">
-              {SERVICES.map(([key, Icon]) => {
-                const live = key === "simulator";
-                const row = (
-                  <>
-                    <span className="grid size-10 shrink-0 place-items-center rounded-md border bg-background text-primary">
-                      <Icon className="size-5" />
+
+          <div className="mt-8 grid gap-4 lg:grid-cols-[5fr_7fr]">
+            {/* The one working service gets the large card. */}
+            <Link
+              href="/simulator"
+              className="reveal group flex flex-col rounded-lg bg-[#0a4d33] p-6 text-white transition-colors hover:bg-[#0c5c3d]"
+            >
+              <span className="flex items-center justify-between">
+                <span className="grid size-12 place-items-center rounded-md bg-white/10">
+                  <Gauge aria-hidden className="size-6" />
+                </span>
+                <span className="rounded bg-emerald-300 px-2 py-1 text-xs font-semibold text-emerald-950">{t("available")}</span>
+              </span>
+              <span className="mt-5 text-xl font-semibold">{nav("simulator")}</span>
+              <span className="mt-1 text-emerald-50/80">{t("d_simulator")}</span>
+
+              <span className="mt-6 block flex-1 content-end">
+                <span className="block rounded-md bg-card p-4 text-card-foreground">
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="text-2xl font-bold" dir="ltr">{today.ratio.toFixed(2)}%</span>
+                    <BandBadge band={bandOf(today, curves)} />
+                  </span>
+                  <span className="mt-2 block">
+                    <BandGauge ratio={today.ratio} minimums={thresholds(today.saudiUnits + today.expatUnits, curves)} />
+                  </span>
+                  <span className="mt-1 block text-xs text-muted-foreground">{t("stats")}</span>
+                </span>
+              </span>
+
+              <span className="mt-5 flex items-center gap-2 font-semibold">
+                {t("open")}
+                <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+              </span>
+            </Link>
+
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {SERVICES.filter(([key]) => key !== "simulator").map(([key, Icon]) => (
+                <li key={key} className="reveal flex flex-col rounded-lg border bg-card p-6 transition-colors hover:border-primary">
+                  <span className="flex items-center justify-between">
+                    <span className="grid size-12 place-items-center rounded-md bg-accent text-primary">
+                      <Icon aria-hidden className="size-6" />
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold">{nav(key)}</span>
-                      <span className="block text-sm text-muted-foreground">{t(`d_${key}`)}</span>
-                    </span>
-                    <span className={`shrink-0 rounded px-2 py-1 text-xs font-semibold ${live ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
-                      {live ? t("available") : nav("soon")}
-                    </span>
-                    <ChevronRight aria-hidden className={`size-4 shrink-0 rtl:rotate-180 ${live ? "text-primary" : "invisible"}`} />
-                  </>
-                );
-                const box = "flex items-center gap-4 px-5 py-4";
-                return (
-                  <li key={key}>
-                    {live ? (
-                      <Link href="/simulator" className={`${box} transition-colors hover:bg-accent`}>
-                        {row}
-                      </Link>
-                    ) : (
-                      <div className={box}>{row}</div>
-                    )}
-                  </li>
-                );
-              })}
+                    <span className="rounded border px-2 py-1 text-xs font-medium text-muted-foreground">{nav("soon")}</span>
+                  </span>
+                  <h3 className="mt-5 text-lg font-semibold">{nav(key)}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{t(`d_${key}`)}</p>
+                </li>
+              ))}
             </ul>
           </div>
         </section>
