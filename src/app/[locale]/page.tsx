@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BandBadge } from "@/components/dashboard/band-badge";
 import { Controls } from "@/components/dashboard/controls";
+import { HeaderNav } from "@/components/landing/header-nav";
 import { Skyline } from "@/components/landing/skyline";
 import { Logo, Wordmark } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
@@ -27,6 +28,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
   setRequestLocale(locale);
   const t = await getTranslations("landing");
   const nav = await getTranslations("nav");
+  const login = await getTranslations("login");
 
   const curves = curvesFor("construction");
   const today = rollingAverage(MOCK_EMPLOYEES, MOCK_AS_OF);
@@ -67,16 +69,13 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <Logo className="size-10 shrink-0" />
             <Wordmark className="max-sm:hidden" />
           </p>
-          <nav aria-label={nav("menu")} className="flex h-full text-sm font-medium max-lg:hidden">
-            {([["#services", t("services")], ["#how", t("howItWorks")]] as const).map(([href, label]) => (
-              <a key={href} href={href} className="flex h-full items-center border-b-2 border-transparent px-4 transition-colors hover:border-primary hover:text-primary">
-                {label}
-              </a>
-            ))}
-          </nav>
+          <HeaderNav />
           <div className="flex items-center justify-end gap-2">
             <Controls />
-            <Link href="/simulator" className="ms-2 flex h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90 max-md:hidden">
+            <Link href="/login" className="flex h-10 items-center rounded-md border border-primary px-4 text-sm font-semibold whitespace-nowrap text-primary transition-colors hover:bg-accent">
+              {login("title")}
+            </Link>
+            <Link href="/simulator" className="flex h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90 max-md:hidden">
               {t("open")}
             </Link>
           </div>

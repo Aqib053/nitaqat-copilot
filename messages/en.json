@@ -107,6 +107,14 @@
     "notice": "Demo version. An independent product, not a government service.",
     "service": "Service",
     "status": "Status",
-    "links": "Links"
+    "links": "Links",
+    "seeSteps": "See the steps on this page"
+  },
+  "login": {
+    "title": "Log in",
+    "notice": "Accounts aren't connected yet. You can use the demo without signing in.",
+    "email": "Work email",
+    "password": "Password",
+    "demo": "Continue to the demo"
   }
 }

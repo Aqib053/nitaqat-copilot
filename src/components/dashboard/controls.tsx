@@ -19,7 +19,7 @@ export function Controls() {
       {/* A full page load, so the theme script runs again. */}
       <a href={`/${other}${pathname === "/" ? "" : pathname}`} lang={other} className={controlClass}>
         <Languages className="size-4" />
-        {other === "ar" ? "العربية" : "English"}
+        <span className="max-[380px]:sr-only">{other === "ar" ? "العربية" : "English"}</span>
       </a>
       <button type="button" onClick={toggleTheme} aria-label={t("theme")} title={t("theme")} className={controlClass}>
         <Moon className="size-4 animate-in spin-in-90 dark:hidden" />
