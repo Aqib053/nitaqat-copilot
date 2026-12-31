@@ -4,6 +4,7 @@ import { Bot, Calendar, Gauge, Menu, Target, Upload, type LucideIcon } from "luc
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Logo, Wordmark } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
 import { isNavPinned, onRootClassChange, toggleNav } from "./theme";
 
@@ -45,10 +46,8 @@ function Nav({ rail, onNavigate }: { rail?: boolean; onNavigate?: () => void }) 
         title={t("home")}
         className="flex h-16 shrink-0 items-center gap-3 overflow-hidden border-b px-4 font-semibold whitespace-nowrap"
       >
-        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-          <Gauge className="size-4" />
-        </span>
-        <span className={fade}>{t("brand")}</span>
+        <Logo className="size-8 shrink-0" />
+        <Wordmark className={fade} />
       </Link>
       <nav aria-label={t("menu")} className="flex-1 space-y-1 overflow-x-hidden overflow-y-auto p-3">
         {GROUPS.map((group) => (

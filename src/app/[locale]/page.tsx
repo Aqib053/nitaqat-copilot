@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BandBadge } from "@/components/dashboard/band-badge";
 import { Controls } from "@/components/dashboard/controls";
 import { Skyline } from "@/components/landing/skyline";
+import { Logo, Wordmark } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { curvesFor, MOCK_AS_OF, MOCK_EMPLOYEES } from "@/lib/mock/company";
@@ -61,10 +62,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
         {/* Equal side columns keep the links centred whatever the sides hold. */}
         <div className="flex h-18 items-center justify-between gap-4 px-4 md:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <p className="flex items-center gap-3 text-lg font-semibold">
-            <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <Gauge className="size-5" />
-            </span>
-            <span className="truncate max-sm:sr-only">{nav("brand")}</span>
+            <Logo className="size-10 shrink-0" />
+            <Wordmark className="max-sm:hidden" />
           </p>
           <nav aria-label={nav("menu")} className="flex gap-1 text-sm font-medium max-lg:hidden">
             {([["#services", t("services")], ["#how", t("howItWorks")]] as const).map(([href, label]) => (
