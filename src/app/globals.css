@@ -3,7 +3,9 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-@custom-variant collapsed (&:is(.nav-collapsed *));
+@custom-variant pinned (&:is(.nav-pinned *));
+/* Sidebar shrunk to icons: not pinned, not hovered, no keyboard focus inside. */
+@custom-variant rail (&:is(html:not(.nav-pinned) aside:not(:hover):not(:has(:focus-visible)) *));
 
 @theme inline {
   --color-background: var(--background);
@@ -85,36 +87,36 @@
 }
 
 .dark {
-  --background: #131313;
+  --background: #0d0d0d;
   --foreground: #f2f2f2;
-  --card: #1a1a1a;
+  --card: #141414;
   --card-foreground: #f2f2f2;
-  --popover: #1f1f1f;
+  --popover: #191919;
   --popover-foreground: #f2f2f2;
   --primary: #2fbf82;
   --primary-foreground: #062015;
-  --secondary: #242424;
+  --secondary: #1e1e1e;
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: #242424;
+  --muted: #1e1e1e;
   --muted-foreground: #9a9a9a;
-  --accent: #242424;
+  --accent: #1e1e1e;
   --accent-foreground: #fafafa;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #2c2c2c;
-  --input: #363636;
+  --border: #252525;
+  --input: #303030;
   --ring: #2fbf82;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: #131313;
+  --sidebar: #0d0d0d;
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: #242424;
+  --sidebar-accent: #1e1e1e;
   --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #2c2c2c;
+  --sidebar-border: #252525;
   --sidebar-ring: oklch(0.556 0 0);
 }
 
