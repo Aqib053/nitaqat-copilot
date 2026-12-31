@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, ChevronDown, LogIn, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo, Wordmark } from "@/components/logo";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -16,13 +16,14 @@ export function SiteHeader() {
   const t = useTranslations("topbar");
   const nav = useTranslations("nav");
   const notice = useTranslations("landing")("notice");
+  const login = useTranslations("login");
 
   return (
     <header>
       <p className="bg-[#072f20] px-4 py-1.5 text-center text-xs text-emerald-100">{notice}</p>
 
       <div className="border-b bg-card">
-        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-3 px-4 md:px-8">
+        <div className="flex h-18 items-center justify-between gap-3 px-4 md:px-6">
           <Link href="/" aria-label={nav("home")} className="flex shrink-0 items-center gap-3">
             <Logo className="size-10" />
             <Wordmark className="max-sm:hidden" />
@@ -47,16 +48,35 @@ export function SiteHeader() {
                 <p className="border-t px-3 py-2 text-xs text-muted-foreground">{t("demo")}</p>
               </PopoverContent>
             </Popover>
-            <div className="border-s ps-3 leading-tight max-lg:hidden">
-              <p className="text-sm font-semibold">{t("company")}</p>
-              <p className="text-xs text-muted-foreground">{t("role")}</p>
-            </div>
+            <Popover>
+              <PopoverTrigger className="group flex shrink-0 items-center gap-3 border-s ps-3 text-start">
+                <span className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <UserRound aria-hidden className="size-5" />
+                </span>
+                {/* Still read out on small screens, where only the icon shows. */}
+                <span className="leading-tight max-lg:sr-only">
+                  <span className="block text-sm font-semibold">{t("company")}</span>
+                  <span className="block text-xs text-muted-foreground">{t("role")}</span>
+                </span>
+                <ChevronDown aria-hidden className="size-4 transition-transform group-data-popup-open:rotate-180 max-lg:hidden" />
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-64 gap-0 rounded-sm p-0">
+                <div className="border-b px-3 py-2">
+                  <p className="font-semibold">{t("company")}</p>
+                  <p className="text-xs text-muted-foreground">{t("role")}</p>
+                </div>
+                <Link href="/login" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
+                  <LogIn aria-hidden className="size-4 rtl:rotate-180" />
+                  {login("title")}
+                </Link>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
       </div>
 
       <nav aria-label={nav("menu")} className="bg-[#0a4d33] text-white">
-        <div className="mx-auto flex max-w-7xl overflow-x-auto px-0 md:px-4">
+        <div className="flex overflow-x-auto md:px-2">
           <Link href="/" className={`${tab} border-transparent hover:bg-white/10`}>
             {nav("home")}
           </Link>
