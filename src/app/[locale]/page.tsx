@@ -71,7 +71,6 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
       <main>
         <section className="relative overflow-hidden bg-gradient-to-b from-[#062a1d] to-[#0d6b45] text-white">
-          <div aria-hidden className="absolute -end-24 -top-24 size-96 rounded-full bg-emerald-300/10 blur-3xl animate-[float_9s_ease-in-out_infinite]" />
           <div className="relative mx-auto max-w-6xl px-4 pt-16 text-center md:pt-24">
             <p className="text-sm font-medium text-emerald-300" style={enter(0)}>
               {t("kicker")}
