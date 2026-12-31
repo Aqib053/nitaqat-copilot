@@ -1,0 +1,55 @@
+{
+  "app": { "title": "Nitaqat Copilot" },
+  "nav": {
+    "brand": "Nitaqat Copilot",
+    "simulator": "Nitaqat simulator",
+    "roster": "Roster upload",
+    "professions": "Profession quotas",
+    "calendar": "Compliance calendar",
+    "copilot": "Labor law assistant",
+    "soon": "Soon"
+  },
+  "bands": {
+    "red": "Red",
+    "lowGreen": "Low Green",
+    "mediumGreen": "Medium Green",
+    "highGreen": "High Green",
+    "platinum": "Platinum"
+  },
+  "sectors": {
+    "construction": "Construction",
+    "retail": "Retail",
+    "it": "Information Technology",
+    "hospitality": "Hospitality",
+    "healthcare": "Healthcare",
+    "manufacturing": "Manufacturing"
+  },
+  "chart": { "rolling": "26-week average", "instant": "Point in time" },
+  "simulator": {
+    "title": "Nitaqat simulator",
+    "subtitle": "Demo data: a fictional company with 192 employees, as of 31 December 2026.",
+    "disclaimer": "Demo only. Band thresholds are placeholders and weighting rules are unverified. Do not use for compliance decisions.",
+    "today": "Today (26-week average)",
+    "atEffective": "Point in time after changes",
+    "settled": "26-week average on {date}",
+    "units": "Saudi units {saudi}, expat units {expat}",
+    "whatIf": "What if?",
+    "presets": { "hireMix": "Hire 3 Saudis + 12 expats", "resign": "4 Saudis resign" },
+    "reset": "Reset",
+    "sector": "Economic activity",
+    "when": "Takes effect",
+    "now": "This week",
+    "nextMonth": "Next month",
+    "saudiHires": "Saudi hires",
+    "expatHires": "Expat hires",
+    "saudiExits": "Saudi departures",
+    "expatExits": "Expat departures",
+    "wage": "Monthly wage for Saudi hires (SAR)",
+    "forecast": "52-week forecast",
+    "requiredTitle": "Saudi hires needed today (includes the changes above)",
+    "targetBand": "Target band",
+    "targetDate": "Reach it by",
+    "required": "{count, plural, =0 {No extra hires needed} one {# Saudi hire needed} other {# Saudi hires needed}}",
+    "unreachable": "Cannot be reached by this date through hiring alone"
+  }
+}
