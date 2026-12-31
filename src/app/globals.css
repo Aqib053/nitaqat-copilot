@@ -3,9 +3,8 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-@custom-variant pinned (&:is(.nav-pinned *));
-/* Sidebar shrunk to icons: not pinned, not hovered, no keyboard focus inside. */
-@custom-variant rail (&:is(html:not(.nav-pinned) aside:not(:hover):not(:has(:focus-visible)) *));
+/* Sidebar shrunk to icons: not hovered, no keyboard focus inside. */
+@custom-variant rail (&:is(aside:not(:hover):not(:has(:focus-visible)) *));
 
 @theme inline {
   --color-background: var(--background);
