@@ -1,12 +1,13 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { ChevronRight, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
+import { Link } from "@/i18n/navigation";
 import { curvesFor, MOCK_AS_OF, MOCK_EMPLOYEES, SECTORS, type Sector } from "@/lib/mock/company";
 import {
   addDays,
@@ -91,8 +92,13 @@ export function Simulator() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 animate-in fade-in duration-500">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+      <header className="space-y-1 border-b pb-4">
+        <nav aria-label={t("breadcrumb")} className="flex items-center gap-1 text-sm text-muted-foreground">
+          <Link href="/" className="hover:text-primary hover:underline">{t("home")}</Link>
+          <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
+          <span aria-current="page">{t("title")}</span>
+        </nav>
+        <h1 className="border-s-4 border-primary ps-3 text-2xl font-semibold tracking-tight">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
         <p role="note" className="flex items-start gap-2 pt-2 text-sm text-amber-700 dark:text-amber-400">
           <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />

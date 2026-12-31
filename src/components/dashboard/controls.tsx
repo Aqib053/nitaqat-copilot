@@ -6,7 +6,7 @@ import { usePathname } from "@/i18n/navigation";
 import { toggleTheme } from "./theme";
 
 export const controlClass =
-  "flex h-10 items-center gap-2 rounded-full border bg-card px-3 text-foreground transition-colors hover:bg-muted";
+  "flex h-10 items-center gap-2 rounded-md border bg-card px-3 text-foreground transition-colors hover:bg-muted";
 
 /** Language switch and dark mode toggle. */
 export function Controls() {
