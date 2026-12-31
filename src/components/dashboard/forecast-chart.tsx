@@ -36,16 +36,16 @@ export function ForecastChart({
     <div dir="ltr" className="h-80 w-full">
       <ResponsiveContainer>
         <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="date" reversed={rtl} minTickGap={24} />
-          <YAxis orientation={rtl ? "right" : "left"} domain={[0, max]} unit="%" width={48} />
-          <Tooltip />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <XAxis dataKey="date" reversed={rtl} minTickGap={24} stroke="var(--muted-foreground)" />
+          <YAxis orientation={rtl ? "right" : "left"} domain={[0, max]} unit="%" width={48} stroke="var(--muted-foreground)" />
+          <Tooltip contentStyle={{ background: "var(--popover)", borderColor: "var(--border)", borderRadius: 8 }} />
           <Legend />
           {(Object.keys(minimums) as (keyof typeof minimums)[]).map((band) => (
             <ReferenceLine key={band} y={minimums[band]} stroke={BAND_COLORS[band]} strokeDasharray="6 4" />
           ))}
-          <Line dataKey="rolling" name={t("rolling")} stroke="#0f172a" strokeWidth={2.5} dot={false} isAnimationActive={false} />
-          <Line dataKey="instant" name={t("instant")} stroke="#94a3b8" dot={false} isAnimationActive={false} type="stepAfter" />
+          <Line dataKey="rolling" name={t("rolling")} stroke="var(--primary)" strokeWidth={3} dot={false} isAnimationActive="auto" />
+          <Line dataKey="instant" name={t("instant")} stroke="#94a3b8" dot={false} isAnimationActive="auto" type="stepAfter" />
         </LineChart>
       </ResponsiveContainer>
     </div>

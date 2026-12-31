@@ -8,7 +8,7 @@ Needs Node 22.12+.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000 (Arabic), /en for English
+npm run dev     # http://localhost:3000 (English), /ar for Arabic
 npm test
 ```
 

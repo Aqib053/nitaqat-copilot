@@ -20,7 +20,9 @@ import {
   type Band,
   type Snapshot,
 } from "@/lib/nitaqat/nitaqatCalculator";
+import { AnimatedPercent } from "./animated-percent";
 import { BandBadge } from "./band-badge";
+import { BandGauge } from "./band-gauge";
 import { ForecastChart } from "./forecast-chart";
 
 const EMPTY = { saudiHires: 0, expatHires: 0, saudiExits: 0, expatExits: 0 };
@@ -32,12 +34,15 @@ const PRESETS: Record<string, Changes & { delayed: boolean }> = {
 };
 const NEXT_MONTH = "2027-01-31";
 const TARGET_DATES = ["2027-03-31", "2027-06-30", "2027-09-30", "2027-12-31"];
-const selectClass = "h-9 w-full rounded-lg border bg-background px-2";
+const selectClass = "h-9 w-full rounded-lg border bg-card px-2";
+const rise = "animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-700";
+const lift = "transition duration-300 hover:-translate-y-1 hover:shadow-lg";
 
 export function Simulator() {
   const t = useTranslations("simulator");
   const bands = useTranslations("bands");
   const sectors = useTranslations("sectors");
+  const steps = useTranslations("steps");
 
   const [sector, setSector] = useState<Sector>("construction");
   const [changes, setChanges] = useState<Changes>(EMPTY);
@@ -65,40 +70,61 @@ export function Simulator() {
     maxHires: 500,
   });
 
-  const kpi = (title: string, s: Snapshot) => (
-    <Card>
+  const kpi = (title: string, s: Snapshot, delay: string) => (
+    <div className={`${rise} ${delay}`}>
+    <Card className={`h-full ${lift}`}>
       <CardHeader>
         <CardTitle className="text-sm text-muted-foreground">{title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-2">
-        <p className="text-3xl font-bold" dir="ltr">
-          {s.ratio.toFixed(2)}%
+        <p className="text-3xl font-bold text-start">
+          <AnimatedPercent value={s.ratio} />
         </p>
-        <BandBadge band={bandOf(s, curves)} />
+        <BandBadge key={bandOf(s, curves)} band={bandOf(s, curves)} />
+        <BandGauge
+          ratio={s.ratio}
+          minimums={thresholds(s.saudiUnits + s.expatUnits, curves)}
+        />
         <p className="text-sm text-muted-foreground">
           {t("units", { saudi: s.saudiUnits.toFixed(1), expat: s.expatUnits.toFixed(1) })}
         </p>
       </CardContent>
     </Card>
+    </div>
   );
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
-        <p role="note" className="rounded-lg border border-amber-500 bg-amber-50 p-3 text-sm text-amber-900">
-          {t("disclaimer")}
-        </p>
+      <header className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b3d2b] to-[#0f7a4f] p-6 text-white md:p-8 ${rise}`}>
+        {/* Decorative angled accents */}
+        <div aria-hidden className="absolute -top-8 end-16 h-56 w-6 -skew-x-24 bg-emerald-400/40 animate-[drift_7s_ease-in-out_infinite]" />
+        <div aria-hidden className="absolute -top-4 end-32 h-56 w-3 -skew-x-24 bg-white/25 animate-[drift_9s_ease-in-out_infinite]" />
+        <div className="relative space-y-3">
+          <h1 className="text-3xl font-bold">{t("title")}</h1>
+          <p className="max-w-2xl text-emerald-50">{t("subtitle")}</p>
+          <ol className="flex flex-wrap gap-2 pt-2">
+            {(["one", "two", "three"] as const).map((step, i) => (
+              <li key={step} className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm backdrop-blur">
+                <span className="grid size-6 place-items-center rounded-full bg-emerald-400 font-bold text-emerald-950">
+                  {i + 1}
+                </span>
+                {steps(step)}
+              </li>
+            ))}
+          </ol>
+        </div>
       </header>
+      <p role="note" className="rounded-lg border border-amber-500/60 bg-amber-500/10 p-3 text-sm">
+        {t("disclaimer")}
+      </p>
 
       <section className="grid gap-4 md:grid-cols-3">
-        {kpi(t("today"), today)}
-        {kpi(t("atEffective"), after)}
-        {kpi(t("settled", { date: `\u2066${settledDate}\u2069` }), settled)}
+        {kpi(t("today"), today, "delay-100")}
+        {kpi(t("atEffective"), after, "delay-200")}
+        {kpi(t("settled", { date: `\u2066${settledDate}\u2069` }), settled, "delay-300")}
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[20rem_1fr]">
+      <section className={`grid gap-4 lg:grid-cols-[20rem_1fr] delay-300 ${rise}`}>
         <Card>
           <CardHeader>
             <CardTitle>{t("whatIf")}</CardTitle>
