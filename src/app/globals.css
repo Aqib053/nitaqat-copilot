@@ -139,6 +139,7 @@ html { scroll-behavior: smooth; }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
 @keyframes grow { from { transform: scaleY(0); } }
 @keyframes twinkle { 50% { opacity: 0.2; } }
+@keyframes beacon { 0%, 45%, 100% { opacity: 1; } 60%, 85% { opacity: 0.1; } }
 
 /* Fades in as it scrolls into view; browsers without scroll timelines just show it. */
 @supports (animation-timeline: view()) {
