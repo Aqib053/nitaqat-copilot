@@ -1,5 +1,6 @@
 "use client";
 
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -35,14 +36,11 @@ const PRESETS: Record<string, Changes & { delayed: boolean }> = {
 const NEXT_MONTH = "2027-01-31";
 const TARGET_DATES = ["2027-03-31", "2027-06-30", "2027-09-30", "2027-12-31"];
 const selectClass = "h-9 w-full rounded-lg border bg-card px-2";
-const rise = "animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-700";
-const lift = "transition duration-300 hover:-translate-y-1 hover:shadow-lg";
 
 export function Simulator() {
   const t = useTranslations("simulator");
   const bands = useTranslations("bands");
   const sectors = useTranslations("sectors");
-  const steps = useTranslations("steps");
 
   const [sector, setSector] = useState<Sector>("construction");
   const [changes, setChanges] = useState<Changes>(EMPTY);
@@ -70,9 +68,8 @@ export function Simulator() {
     maxHires: 500,
   });
 
-  const kpi = (title: string, s: Snapshot, delay: string) => (
-    <div className={`${rise} ${delay}`}>
-    <Card className={`h-full ${lift}`}>
+  const kpi = (title: string, s: Snapshot) => (
+    <Card>
       <CardHeader>
         <CardTitle className="text-sm text-muted-foreground">{title}</CardTitle>
       </CardHeader>
@@ -90,41 +87,26 @@ export function Simulator() {
         </p>
       </CardContent>
     </Card>
-    </div>
   );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className={`relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b3d2b] to-[#0f7a4f] p-6 text-white md:p-8 ${rise}`}>
-        {/* Decorative angled accents */}
-        <div aria-hidden className="absolute -top-8 end-16 h-56 w-6 -skew-x-24 bg-emerald-400/40 animate-[drift_7s_ease-in-out_infinite]" />
-        <div aria-hidden className="absolute -top-4 end-32 h-56 w-3 -skew-x-24 bg-white/25 animate-[drift_9s_ease-in-out_infinite]" />
-        <div className="relative space-y-3">
-          <h1 className="text-3xl font-bold">{t("title")}</h1>
-          <p className="max-w-2xl text-emerald-50">{t("subtitle")}</p>
-          <ol className="flex flex-wrap gap-2 pt-2">
-            {(["one", "two", "three"] as const).map((step, i) => (
-              <li key={step} className="flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2 text-sm backdrop-blur">
-                <span className="grid size-6 place-items-center rounded-full bg-emerald-400 font-bold text-emerald-950">
-                  {i + 1}
-                </span>
-                {steps(step)}
-              </li>
-            ))}
-          </ol>
-        </div>
+    <div className="mx-auto max-w-6xl space-y-6 animate-in fade-in duration-500">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("subtitle")}</p>
+        <p role="note" className="flex items-start gap-2 pt-2 text-sm text-amber-700 dark:text-amber-400">
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {t("disclaimer")}
+        </p>
       </header>
-      <p role="note" className="rounded-lg border border-amber-500/60 bg-amber-500/10 p-3 text-sm">
-        {t("disclaimer")}
-      </p>
 
       <section className="grid gap-4 md:grid-cols-3">
-        {kpi(t("today"), today, "delay-100")}
-        {kpi(t("atEffective"), after, "delay-200")}
-        {kpi(t("settled", { date: `\u2066${settledDate}\u2069` }), settled, "delay-300")}
+        {kpi(t("today"), today)}
+        {kpi(t("atEffective"), after)}
+        {kpi(t("settled", { date: `\u2066${settledDate}\u2069` }), settled)}
       </section>
 
-      <section className={`grid gap-4 lg:grid-cols-[20rem_1fr] delay-300 ${rise}`}>
+      <section className="grid gap-4 lg:grid-cols-[20rem_1fr]">
         <Card>
           <CardHeader>
             <CardTitle>{t("whatIf")}</CardTitle>
@@ -217,6 +199,7 @@ export function Simulator() {
           <Card>
             <CardHeader>
               <CardTitle>{t("requiredTitle")}</CardTitle>
+              <p className="text-muted-foreground">{t("requiredHint")}</p>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="grid gap-3 sm:grid-cols-2">

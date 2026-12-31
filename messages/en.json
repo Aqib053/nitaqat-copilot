@@ -9,7 +9,11 @@
     "professions": "Profession quotas",
     "calendar": "Compliance calendar",
     "copilot": "Labor law assistant",
-    "soon": "Soon"
+    "soon": "Soon",
+    "overview": "Overview",
+    "workforce": "Workforce",
+    "compliance": "Compliance",
+    "menu": "Menu"
   },
   "bands": {
     "red": "Red",
@@ -32,13 +36,13 @@
   },
   "simulator": {
     "title": "Nitaqat simulator",
-    "subtitle": "Demo data: a fictional company with 192 employees, as of 31 December 2026.",
-    "disclaimer": "Demo only. Band thresholds are placeholders and weighting rules are unverified. Do not use for compliance decisions.",
+    "subtitle": "Demo company with 192 employees. Figures as of 31 December 2026.",
+    "disclaimer": "Demo only. The band thresholds are made up and the weighting rules are unverified, so don't use these figures for compliance.",
     "today": "Today (26-week average)",
-    "atEffective": "Point in time after changes",
+    "atEffective": "On the day changes apply",
     "settled": "26-week average on {date}",
     "units": "Saudi units {saudi}, expat units {expat}",
-    "whatIf": "What if?",
+    "whatIf": "Scenario",
     "presets": {
       "hireMix": "Hire 3 Saudis + 12 expats",
       "resign": "4 Saudis resign"
@@ -54,11 +58,12 @@
     "expatExits": "Expat departures",
     "wage": "Monthly wage for Saudi hires (SAR)",
     "forecast": "52-week forecast",
-    "requiredTitle": "Saudi hires needed today (includes the changes above)",
+    "requiredTitle": "Saudi hires needed",
     "targetBand": "Target band",
-    "targetDate": "Reach it by",
+    "targetDate": "Target date",
     "required": "{count, plural, =0 {No extra hires needed} one {# Saudi hire needed} other {# Saudi hires needed}}",
-    "unreachable": "Cannot be reached by this date through hiring alone"
+    "unreachable": "Hiring alone won't reach this band by that date",
+    "requiredHint": "Hired today, on top of your scenario."
   },
   "topbar": {
     "company": "Demo Contracting Co.",
@@ -69,11 +74,6 @@
     "a1": "3 Iqamas expire within 30 days",
     "a2": "Accounting quota needs review",
     "a3": "2 contracts renew automatically next month"
-  },
-  "steps": {
-    "one": "Pick your activity",
-    "two": "Try a change",
-    "three": "Read your band"
   },
   "gauge": "Position across Nitaqat bands"
 }

@@ -4,11 +4,12 @@ import { Bell, Languages, Moon, Sun } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { usePathname } from "@/i18n/navigation";
+import { MenuButtons } from "./sidebar";
 import { toggleTheme } from "./theme";
 
 const ALERTS = ["a1", "a2", "a3"] as const;
 const button =
-  "flex h-10 items-center gap-2 rounded-full border bg-card px-3 transition hover:scale-105 hover:border-primary active:scale-95";
+  "flex h-10 items-center gap-2 rounded-full border bg-card px-3 transition-colors hover:bg-muted";
 
 export function Topbar() {
   const t = useTranslations("topbar");
@@ -16,8 +17,9 @@ export function Topbar() {
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-2 border-b bg-background/85 px-4 py-3 backdrop-blur md:px-8">
-      <p className="me-auto truncate font-semibold max-sm:hidden">{t("company")}</p>
+    <header className="sticky top-0 z-20 flex items-center gap-2 border-b bg-background/85 px-4 py-3 backdrop-blur md:px-6">
+      <MenuButtons />
+      <p className="me-auto truncate font-medium max-sm:hidden">{t("company")}</p>
 
       {/* A full page load, so the theme script runs again. */}
       <a href={`/${other}${pathname === "/" ? "" : pathname}`} lang={other} className={`${button} max-sm:me-auto`}>

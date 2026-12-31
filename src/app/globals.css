@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant collapsed (&:is(.nav-collapsed *));
 
 @theme inline {
   --color-background: var(--background);
@@ -84,36 +85,36 @@
 }
 
 .dark {
-  --background: #0b1512;
-  --foreground: #e8f1ec;
-  --card: #12201b;
-  --card-foreground: #e8f1ec;
-  --popover: #152620;
-  --popover-foreground: #e8f1ec;
+  --background: #131313;
+  --foreground: #f2f2f2;
+  --card: #1a1a1a;
+  --card-foreground: #f2f2f2;
+  --popover: #1f1f1f;
+  --popover-foreground: #f2f2f2;
   --primary: #2fbf82;
   --primary-foreground: #062015;
-  --secondary: oklch(0.269 0 0);
+  --secondary: #242424;
   --secondary-foreground: oklch(0.985 0 0);
-  --muted: #1a2c25;
-  --muted-foreground: #95aca1;
-  --accent: #173428;
-  --accent-foreground: #7fe0b4;
+  --muted: #242424;
+  --muted-foreground: #9a9a9a;
+  --accent: #242424;
+  --accent-foreground: #fafafa;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
+  --border: #2c2c2c;
+  --input: #363636;
   --ring: #2fbf82;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: #0f1c18;
+  --sidebar: #131313;
   --sidebar-foreground: oklch(0.985 0 0);
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: #173428;
-  --sidebar-accent-foreground: #7fe0b4;
-  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-accent: #242424;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #2c2c2c;
   --sidebar-ring: oklch(0.556 0 0);
 }
 
@@ -130,11 +131,6 @@
 }
 :root { color-scheme: light; }
 .dark { color-scheme: dark; }
-
-/* Slow drift for the hero's angled accents. */
-@keyframes drift {
-  50% { transform: translateY(-10px) skewX(-24deg); }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
