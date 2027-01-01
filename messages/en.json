@@ -156,12 +156,12 @@
     "remove": "Remove and use demo data",
     "template": "Download template",
     "choose": "Excel or CSV file",
-    "privacy": "The file is read in this browser and is not sent to a server. Employee ID, Saudi or not, wage, dates and flags stay saved in this browser until you remove them. Avoid shared computers.",
+    "privacy": "The file is read in this browser. Only employee ID, Saudi or not, wage, dates and flags are saved to your company's account, until you remove them.",
     "leavers": "Include people who left in the last 26 weeks, with their end date. Without them the 26-week average is wrong.",
     "tooBig": "The file is larger than 5 MB.",
     "unreadable": "This file could not be read. Save it as .xlsx or .csv and try again.",
     "tooMany": "The file has more than 5,000 rows.",
-    "notSaved": "The browser would not save the roster. Storage may be blocked or full.",
+    "notSaved": "The roster could not be saved. Check your connection and try again.",
     "checkTitle": "{file}",
     "missing": "Missing columns: {columns}",
     "skipped": "{count, plural, one {# row has a problem and will be left out, which changes your ratio.} other {# rows have problems and will be left out, which changes your ratio.}}",
@@ -203,7 +203,10 @@
     "saudi": "Saudi",
     "nonSaudi": "Non-Saudi",
     "leftOut": "Rows left out",
-    "preview": "First {count} rows as read"
+    "preview": "First {count} rows as read",
+    "notRemoved": "The roster could not be removed. Check your connection and try again.",
+    "loading": "Loading your data…",
+    "loadFailed": "Your saved roster could not be loaded, so the demo company is shown. Reload to try again."
   },
   "eosb": {
     "title": "End-of-service calculator",

@@ -48,7 +48,8 @@ export function RosterUpload() {
   const saved = useRoster();
   const [fileName, setFileName] = useState("");
   const [result, setResult] = useState<ParsedRoster | null>(null);
-  const [problem, setProblem] = useState<"tooBig" | "unreadable" | "tooMany" | "notSaved" | null>(null);
+  const [problem, setProblem] = useState<"tooBig" | "unreadable" | "tooMany" | "notSaved" | "notRemoved" | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const [reading, setReading] = useState(false);
   const [opening, startOpening] = useTransition();
@@ -96,7 +97,11 @@ export function RosterUpload() {
             {saved && (
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <p className="text-muted-foreground">{t("inUse", { file: saved.fileName, count: saved.employees.length })}</p>
-                <Button variant="link" size="sm" onClick={removeRoster}>
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={async () => setProblem((await removeRoster()) ? null : "notRemoved")}
+                >
                   {t("remove")}
                 </Button>
               </div>
@@ -253,13 +258,17 @@ export function RosterUpload() {
               {employees.length > 0 && (
                 <Button
                   className="h-10 px-5"
-                  disabled={opening}
-                  onClick={() => {
-                    if (saveRoster(fileName, employees)) startOpening(() => router.push("/dashboard"));
+                  disabled={saving || opening}
+                  onClick={async () => {
+                    setSaving(true);
+                    setProblem(null);
+                    const saved = await saveRoster(fileName, employees);
+                    setSaving(false);
+                    if (saved) startOpening(() => router.push("/dashboard"));
                     else setProblem("notSaved");
                   }}
                 >
-                  {opening && <LoaderCircle aria-hidden className="animate-spin" />}
+                  {(saving || opening) && <LoaderCircle aria-hidden className="animate-spin" />}
                   {t("use")}
                 </Button>
               )}

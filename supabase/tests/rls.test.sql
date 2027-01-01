@@ -65,6 +65,27 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 select public.expect((select count(*) = 0 from employees), 'org B cannot read org A employees');
 select public.expect((select count(*) = 0 from audit_logs where organization_id = :'org_a'), 'org B cannot read org A audit log');
 
+-- Rosters: one per organization, written by admin or HR, read by all members.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+insert into rosters (organization_id, file_name, employees) values (:'org_a', 'a.csv', '[{"id":"E1"}]');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select public.expect((select count(*) = 1 from rosters), 'finance can read the roster');
+update rosters set file_name = 'x.csv';
+delete from rosters;
+select public.expect((select file_name = 'a.csv' from rosters), 'finance cannot change or delete the roster');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+select public.expect((select count(*) = 0 from rosters), 'org B cannot read org A roster');
+select public.expect_denied(format(
+  $q$insert into rosters (organization_id, file_name, employees) values (%L, 'b.csv', '[]')$q$, :'org_a'),
+  'org B cannot write org A roster');
+select public.expect_denied(format(
+  $q$insert into rosters (organization_id, file_name, employees) values (%L, 'b.csv', '{}')$q$, :'org_b'),
+  'a roster must be a list');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.expect(
+  (select count(*) = 1 from audit_logs where table_name = 'rosters' and action = 'INSERT' and new_data is null),
+  'roster save is audited without copying employee data');
+
 -- Audit log: written automatically, admin-readable, not forgeable.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select public.expect(
@@ -86,6 +107,7 @@ select public.expect((select count(*) = 0 from employees), 'cascade delete');
 
 set role anon;
 select public.expect_denied('select * from employees', 'anon has no access');
+select public.expect_denied('select * from rosters', 'anon cannot read rosters');
 
 reset role;
 \echo 'ALL RLS TESTS PASSED'
