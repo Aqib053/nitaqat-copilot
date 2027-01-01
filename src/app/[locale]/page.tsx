@@ -67,13 +67,10 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
               <p className="mt-4 max-w-xl text-lg text-emerald-50/90" style={enter(200)}>
                 {t("lead")}
               </p>
-              <div className="mt-7 flex flex-wrap gap-3" style={enter(300)}>
-                <Link href="/roster" className={`${button} bg-white text-[#0a4d33] hover:bg-emerald-50`}>
-                  <Upload aria-hidden className="size-4" />
-                  {t("start")}
-                </Link>
-                <Link href="/dashboard" className={`${button} border border-white/60 hover:bg-white/10`}>
-                  {t("tryDemo")}
+              <div className="mt-7" style={enter(300)}>
+                <Link href="/dashboard" className={`${button} group bg-white text-[#0a4d33] hover:bg-emerald-50`}>
+                  {t("goToDashboard")}
+                  <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                 </Link>
               </div>
             </div>

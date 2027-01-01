@@ -13,7 +13,7 @@ const PAGES = ["dashboard", "roster", "eosb"] as const;
 const PLANNED = ["professions", "calendar", "copilot"] as const;
 const tab = "flex h-12 shrink-0 items-center gap-1.5 border-b-4 px-4 text-sm whitespace-nowrap";
 
-/** Notice strip, masthead and service bar. The log-in page gets no account menu or service bar. */
+/** Notice strip, masthead and service bar. The home page has no service bar; log in has no account menu either. */
 export function SiteHeader() {
   const t = useTranslations("topbar");
   const nav = useTranslations("nav");
@@ -94,10 +94,10 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {signedIn && (
+      {signedIn && !home && (
       <nav aria-label={nav("menu")} className="bg-[#0a4d33] text-white">
         <div className="flex overflow-x-auto md:px-2">
-          <Link href="/" aria-current={home ? "page" : undefined} className={`${tab} ${home ? "border-[#c2a14d] bg-white/10 font-semibold" : "border-transparent hover:bg-white/10"}`}>
+          <Link href="/" className={`${tab} border-transparent hover:bg-white/10`}>
             {nav("home")}
           </Link>
           {PAGES.map((key) => {

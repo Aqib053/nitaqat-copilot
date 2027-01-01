@@ -66,10 +66,9 @@
     "d_copilot": "Labor law answers with article citations.",
     "notice": "Demo version. An independent product, not a government service.",
     "d_dashboard": "Your band today, after a change, and over the next 52 weeks.",
-    "start": "Upload your roster",
-    "tryDemo": "Try with demo data",
     "startService": "Start service",
-    "d_eosb": "Work out the award owed when someone leaves."
+    "d_eosb": "Work out the award owed when someone leaves.",
+    "goToDashboard": "Go to dashboard"
   },
   "login": {
     "title": "Log in",
