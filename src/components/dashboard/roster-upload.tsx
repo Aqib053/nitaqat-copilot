@@ -1,6 +1,6 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { useRouter } from "@/i18n/navigation";
 import { parseRoster, type Field, type ParsedRoster } from "@/lib/roster/parseRoster";
 import { readRows } from "@/lib/roster/readRows";
 import { removeRoster, saveRoster, useRoster } from "@/lib/roster/store";
-import { PageHeader } from "./page-header";
+import { container, PageHeader } from "./page-header";
 import { Panel } from "./panel";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -61,51 +61,59 @@ export function RosterUpload() {
   const columnName = (field: Field) => COLUMNS.find(([key]) => key === field)![1];
 
   return (
-    <div className="space-y-5">
+    <>
       <PageHeader title={t("title")}>{t("intro")}</PageHeader>
 
-      {saved && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-primary/40 bg-primary/8 px-3 py-2 text-sm">
-          <p>{t("inUse", { file: saved.fileName, count: saved.employees.length })}</p>
-          <Button variant="outline" size="sm" onClick={removeRoster}>
-            {t("remove")}
-          </Button>
-        </div>
-      )}
-
-      <Panel
-        title={t("fileTitle")}
-        action={
-          <a href={TEMPLATE} download="roster-template.csv" className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-            <Download aria-hidden className="size-4" />
-            {t("template")}
-          </a>
-        }
-      >
-        <div className="space-y-2">
-          <label className="block space-y-1.5">
-            <span className="block text-sm font-medium">{t("choose")}</span>
-            <input
-              type="file"
-              accept=".csv,.xlsx,.xls"
-              className="block w-full rounded-sm border border-input bg-card p-2 text-sm file:me-3 file:rounded-sm file:border-0 file:bg-primary file:px-3 file:py-1.5 file:font-medium file:text-primary-foreground"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                // Cleared so the same file can be chosen again after fixing it.
-                e.target.value = "";
-                if (file) void open(file);
-              }}
-            />
-          </label>
-          <p className="text-xs text-muted-foreground">{t("privacy")}</p>
-          <p className="text-xs text-muted-foreground">{t("leavers")}</p>
-          {problem && (
-            <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
-              {t(problem)}
-            </p>
+      <div className={`${container} grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_26rem]`}>
+        <div className="min-w-0 space-y-5">
+          {saved && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border bg-card px-4 py-3 text-sm">
+              <p className="font-medium">{t("inUse", { file: saved.fileName, count: saved.employees.length })}</p>
+              <Button variant="outline" size="sm" onClick={removeRoster}>
+                {t("remove")}
+              </Button>
+            </div>
           )}
-        </div>
-      </Panel>
+
+          <Panel
+            title={t("fileTitle")}
+            action={
+              <a href={TEMPLATE} download="roster-template.csv" className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                <Download aria-hidden className="size-4" />
+                {t("template")}
+              </a>
+            }
+          >
+            <div className="space-y-3">
+              {/* The file input covers the box, so a click or a dropped file both reach it. */}
+              <div className="relative flex flex-col items-center gap-2 rounded-sm border border-dashed border-input bg-muted/40 px-4 py-8 text-center hover:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring">
+                <FileSpreadsheet aria-hidden className="size-7 text-primary" />
+                <p className="text-sm font-medium">{t("drop")}</p>
+                <p className="text-xs text-muted-foreground">{t("formats")}</p>
+                <input
+                  type="file"
+                  aria-label={t("choose")}
+                  accept=".csv,.xlsx,.xls"
+                  className="absolute inset-0 cursor-pointer opacity-0"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    // Cleared so the same file can be chosen again after fixing it.
+                    e.target.value = "";
+                    if (file) void open(file);
+                  }}
+                />
+              </div>
+              <ul className="list-disc space-y-1 ps-4 text-xs text-muted-foreground">
+                <li>{t("privacy")}</li>
+                <li>{t("leavers")}</li>
+              </ul>
+              {problem && (
+                <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+                  {t(problem)}
+                </p>
+              )}
+            </div>
+          </Panel>
 
       {result && (
         <Panel title={t("checkTitle", { file: fileName })} flush>
@@ -165,28 +173,24 @@ export function RosterUpload() {
         </Panel>
       )}
 
-      <Panel title={t("columnsTitle")} hint={t("columnsHint")} flush>
-        <div className="overflow-x-auto">
-          <table className={table}>
-            <thead className="border-b text-muted-foreground">
-              <tr>
-                {(["column", "needed", "accepts"] as const).map((key) => (
-                  <th key={key} scope="col" className={`${cell} font-medium`}>{t(key)}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y">
-              {COLUMNS.map(([field, name, required]) => (
-                <tr key={field}>
-                  <th scope="row" className={`${cell} font-medium whitespace-nowrap`} dir="ltr">{name}</th>
-                  <td className={`${cell} whitespace-nowrap`}>{required ? t("required") : t("optional")}</td>
-                  <td className={cell}>{t(`help.${field}`)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
-      </Panel>
-    </div>
+
+        <Panel title={t("columnsTitle")} hint={t("columnsHint")} flush>
+          <dl className="divide-y">
+            {COLUMNS.map(([field, name, required]) => (
+              <div key={field} className="px-4 py-2.5">
+                <dt className="flex items-center justify-between gap-2 text-sm font-medium">
+                  <span dir="ltr">{name}</span>
+                  <span className={`text-xs ${required ? "text-primary" : "font-normal text-muted-foreground"}`}>
+                    {required ? t("required") : t("optional")}
+                  </span>
+                </dt>
+                <dd className="text-xs text-muted-foreground">{t(`help.${field}`)}</dd>
+              </div>
+            ))}
+          </dl>
+        </Panel>
+      </div>
+    </>
   );
 }

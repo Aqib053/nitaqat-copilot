@@ -1,6 +1,6 @@
 "use client";
 
-import { TriangleAlert } from "lucide-react";
+import { TriangleAlert, Upload } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ import { useRoster } from "@/lib/roster/store";
 import { BandBadge } from "./band-badge";
 import { formatDate } from "./format-date";
 import { ForecastChart } from "./forecast-chart";
-import { PageHeader } from "./page-header";
+import { container, PageHeader } from "./page-header";
 import { Panel } from "./panel";
 
 const EMPTY = { saudiHires: 0, expatHires: 0, saudiExits: 0, expatExits: 0 };
@@ -89,32 +89,72 @@ export function Dashboard() {
   // Round first, so the difference matches the two numbers on screen.
   const change = (s: Snapshot) => (Math.round(s.ratio * 100) - Math.round(today.ratio * 100)) / 100;
 
+  const band = bandOf(today, curves);
+  const minimums = thresholds(today.saudiUnits + today.expatUnits, curves);
+  // Distance to losing the current band, or to leaving Red.
+  const margin = today.ratio - minimums[band === "red" ? "lowGreen" : band];
+  const now = snapshot(employees, asOf);
+  const saudis = employees.filter((e) => e.isSaudi && e.hireDate <= asOf && (!e.endDate || e.endDate > asOf)).length;
+  const summary = [
+    [t("today"), <span key="v" dir="ltr">{today.ratio.toFixed(2)}%</span>],
+    [t("band"), <BandBadge key="v" band={band} />],
+    [t("employees"), <span key="v">{now.headcount} <span className="text-sm font-normal text-muted-foreground">{t("saudiCount", { count: saudis })}</span></span>],
+    [
+      band === "red" ? t("shortfall") : t("margin"),
+      <span key="v" dir="ltr">{Math.abs(margin).toFixed(2)} <span className="text-sm font-normal text-muted-foreground">{t("points")}</span></span>,
+    ],
+  ] as const;
+
   return (
-    <div className="space-y-5">
-      <PageHeader title={t("title")}>
-        {roster ? (
-          <>
-            {t("yourRoster", { file: roster.fileName, count: roster.employees.length, date: formatDate(asOf, locale) })}{" "}
-            <Link href="/roster" className="text-primary underline underline-offset-2">{t("change")}</Link>
-          </>
-        ) : (
-          <>
-            {t("subtitle")}{" "}
-            <Link href="/roster" className="text-primary underline underline-offset-2">{t("upload")}</Link>
-          </>
-        )}
+    <>
+      <PageHeader
+        title={t("title")}
+        actions={
+          <Link href="/roster" className="flex h-9 items-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90">
+            <Upload aria-hidden className="size-4" />
+            {roster ? t("changeRoster") : t("upload")}
+          </Link>
+        }
+      >
+        {roster
+          ? t("yourRoster", { file: roster.fileName, count: roster.employees.length, date: formatDate(asOf, locale) })
+          : t("subtitle")}
       </PageHeader>
 
-      <p role="note" className="flex items-start gap-2 rounded-sm border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-sm">
-        <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
-        {t("disclaimer")}
-      </p>
+      <div className={`${container} space-y-5`}>
+        <p role="note" className="flex items-start gap-2 text-sm text-muted-foreground">
+          <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          {t("disclaimer")}
+        </p>
 
+        <dl className="grid gap-px overflow-hidden rounded-sm border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {summary.map(([name, value]) => (
+            <div key={name} className="bg-card px-4 py-3">
+              <dt className="text-xs text-muted-foreground">{name}</dt>
+              <dd className="mt-1 flex h-8 items-center text-2xl font-semibold tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div className="grid items-start gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
       <Panel
         title={t("whatIf")}
         action={
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground">{t("examples")}</span>
+          <Button
+            variant="link"
+            size="sm"
+            onClick={() => {
+              setChanges(EMPTY);
+              setDelayed(false);
+            }}
+          >
+            {t("reset")}
+          </Button>
+        }
+      >
+        <div className="mb-4 space-y-1.5 border-b pb-4">
+          <p className="text-xs text-muted-foreground">{t("examples")}</p>
+          <div className="flex flex-wrap gap-2">
             {Object.entries(PRESETS).map(([key, { delayed: later, ...preset }]) => (
               <Button
                 key={key}
@@ -128,21 +168,10 @@ export function Dashboard() {
                 {t(`presets.${key}`)}
               </Button>
             ))}
-            <Button
-              variant="link"
-              size="sm"
-              onClick={() => {
-                setChanges(EMPTY);
-                setDelayed(false);
-              }}
-            >
-              {t("reset")}
-            </Button>
           </div>
-        }
-      >
-        <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="space-y-1.5 lg:col-span-2">
+        </div>
+        <div className="grid grid-cols-2 items-end gap-3">
+          <label className="col-span-2 space-y-1.5">
             <span className={label}>{t("sector")}</span>
             <select className={selectClass} value={sector} onChange={(e) => setSector(e.target.value as Sector)}>
               {SECTORS.map((s) => (
@@ -153,7 +182,7 @@ export function Dashboard() {
             </select>
           </label>
 
-          <label className="space-y-1.5">
+          <label className="col-span-2 space-y-1.5">
             <span className={label}>{t("when")}</span>
             <select
               className={selectClass}
@@ -165,7 +194,7 @@ export function Dashboard() {
             </select>
           </label>
 
-          <label className="space-y-1.5">
+          <label className="col-span-2 space-y-1.5">
             <span className={label}>{t("wage")}</span>
             <Input className={inputClass} type="number" min={0} step={500} value={wage} onChange={(e) => setWage(Number(e.target.value))} />
           </label>
@@ -191,6 +220,7 @@ export function Dashboard() {
         </div>
       </Panel>
 
+          <div className="min-w-0 space-y-5">
       <Panel title={t("position")} flush>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -239,7 +269,7 @@ export function Dashboard() {
       </Panel>
 
       <Panel title={t("requiredTitle")} hint={t("requiredHint")}>
-        <div className="grid items-end gap-4 md:grid-cols-[1fr_1fr_2fr]">
+        <div className="grid items-end gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1.5fr]">
           <label className="space-y-1.5">
             <span className={label}>{t("targetBand")}</span>
             <select className={selectClass} value={targetBand} onChange={(e) => setTargetBand(e.target.value as Band)}>
@@ -265,6 +295,9 @@ export function Dashboard() {
           </p>
         </div>
       </Panel>
-    </div>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

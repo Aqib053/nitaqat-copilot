@@ -118,9 +118,15 @@
     "band": "Band",
     "saudiUnits": "Saudi units",
     "expatUnits": "Expat units",
-    "change": "Change roster",
+    "change": "Change from today (points)",
     "upload": "Upload your roster",
-    "yourRoster": "{file}: {count} employees. Figures as of {date}."
+    "yourRoster": "{file}: {count} employees. Figures as of {date}.",
+    "changeRoster": "Change roster",
+    "employees": "Employees",
+    "saudiCount": "({count} Saudi)",
+    "margin": "Above current band minimum",
+    "shortfall": "Short of Low Green",
+    "points": "points"
   },
   "page": {
     "home": "Home",
@@ -151,8 +157,6 @@
     "use": "Use this roster ({count})",
     "columnsTitle": "Columns",
     "columnsHint": "The first row of the first sheet holds the column names.",
-    "needed": "Needed",
-    "accepts": "Accepted values",
     "required": "Required",
     "optional": "Optional",
     "errors": {
@@ -171,6 +175,8 @@
       "disabled": "yes or no",
       "partTime": "yes or no",
       "qiwa": "yes or no. Empty means yes."
-    }
+    },
+    "drop": "Drop the file here, or click to choose",
+    "formats": "Excel (.xlsx, .xls) or CSV, up to 5 MB"
   }
 }

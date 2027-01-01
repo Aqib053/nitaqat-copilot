@@ -15,9 +15,9 @@ export function Panel({
 }) {
   return (
     <section className="overflow-hidden rounded-sm border bg-card">
-      <header className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b bg-muted/60 px-4 py-2">
+      <header className="flex min-h-12 flex-wrap items-center justify-between gap-2 border-b px-4 py-2">
         <div>
-          <h2 className="font-semibold text-primary">{title}</h2>
+          <h2 className="text-[0.95rem] font-semibold">{title}</h2>
           {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
         </div>
         {action}

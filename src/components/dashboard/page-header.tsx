@@ -2,20 +2,28 @@ import { ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
-/** Breadcrumb and title at the top of each app page. */
-export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
+/** Keeps page content to a readable width, centred under the full-width header. */
+export const container = "mx-auto w-full max-w-[85rem]";
+
+/** White title band with the breadcrumb, title and page actions. */
+export function PageHeader({ title, actions, children }: { title: string; actions?: React.ReactNode; children?: React.ReactNode }) {
   const t = useTranslations("page");
   return (
-    <>
-      <nav aria-label={t("breadcrumb")} className="flex items-center gap-1 text-sm text-muted-foreground">
-        <Link href="/" className="text-primary hover:underline">{t("home")}</Link>
-        <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
-        <span aria-current="page">{title}</span>
-      </nav>
-      <header className="space-y-1 border-b pb-4">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        <div className="text-sm text-muted-foreground">{children}</div>
-      </header>
-    </>
+    <header className="-mx-4 mb-5 border-b bg-card px-4 py-4 md:-mx-6 md:px-6">
+      <div className={`${container} space-y-2`}>
+        <nav aria-label={t("breadcrumb")} className="flex items-center gap-1 text-xs text-muted-foreground">
+          <Link href="/" className="text-primary hover:underline">{t("home")}</Link>
+          <ChevronRight aria-hidden className="size-3 rtl:rotate-180" />
+          <span aria-current="page">{title}</span>
+        </nav>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold">{title}</h1>
+            <p className="text-sm text-muted-foreground">{children}</p>
+          </div>
+          {actions}
+        </div>
+      </div>
+    </header>
   );
 }
