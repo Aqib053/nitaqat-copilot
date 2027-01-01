@@ -30,7 +30,6 @@ export default async function Login({ params }: PageProps<"/[locale]/login">) {
             <h1 className="text-xl font-semibold">{t("title")}</h1>
             <p className="mt-1 text-sm text-muted-foreground">{t("intro")}</p>
             <LoginForm />
-            <p className="mt-4 rounded-sm bg-muted p-3 text-xs">{t("notice")}</p>
           </div>
         </div>
 

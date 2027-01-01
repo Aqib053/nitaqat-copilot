@@ -72,10 +72,24 @@
   },
   "login": {
     "title": "Log in",
-    "intro": "Enter your name and company to continue.",
+    "intro": "Use your work email and password.",
+    "email": "Work email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
     "name": "Your name",
     "company": "Company name",
-    "notice": "Demo sign-in: there is no password and no account, so anyone can enter. Do not treat it as security."
+    "create": "Create account",
+    "noAccount": "New here? Create an account",
+    "haveAccount": "Already have an account? Log in",
+    "wait": "Please wait…",
+    "checkEmail": "Check your email and open the confirmation link.",
+    "notConfigured": "Log-in is not set up on this server yet.",
+    "errorCredentials": "The email or password is wrong.",
+    "errorExists": "This email already has an account. Log in instead.",
+    "errorWeak": "Choose a stronger password.",
+    "errorUnconfirmed": "Confirm your email first. Open the link we sent you.",
+    "errorRateLimit": "Too many attempts. Wait a while and try again.",
+    "errorGeneric": "Something went wrong. Try again."
   },
   "dashboard": {
     "title": "Dashboard",
