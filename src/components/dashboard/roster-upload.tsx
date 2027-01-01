@@ -1,8 +1,8 @@
 "use client";
 
-import { Download, FileSpreadsheet } from "lucide-react";
+import { Download, FileSpreadsheet, LoaderCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { parseRoster, type Field, type ParsedRoster } from "@/lib/roster/parseRoster";
@@ -36,6 +36,8 @@ const TEMPLATE = `data:text/csv;charset=utf-8,${encodeURIComponent(
 const cell = "px-4 py-2 text-start";
 const table = "w-full text-sm";
 const PREVIEW = 5;
+/** Small files parse instantly; this keeps the spinner from flickering past. */
+const MIN_LOADING_MS = 700;
 /** The title and the wizard share one narrow, centred column. */
 const column = "mx-auto w-full max-w-3xl";
 
@@ -49,6 +51,7 @@ export function RosterUpload() {
   const [problem, setProblem] = useState<"tooBig" | "unreadable" | "tooMany" | "notSaved" | null>(null);
 
   const [reading, setReading] = useState(false);
+  const [opening, startOpening] = useTransition();
 
   async function open(file: File) {
     setResult(null);
@@ -57,7 +60,7 @@ export function RosterUpload() {
     if (file.size > MAX_BYTES) return setProblem("tooBig");
     setReading(true);
     try {
-      const rows = await readRows(file);
+      const [rows] = await Promise.all([readRows(file), new Promise((done) => setTimeout(done, MIN_LOADING_MS))]);
       if (rows.length > MAX_ROWS + 1) return setProblem("tooMany");
       setResult(parseRoster(rows));
     } catch {
@@ -101,13 +104,18 @@ export function RosterUpload() {
 
             {/* The file input covers the box, so a click or a dropped file both reach it. */}
             <div className="relative flex flex-col items-center gap-2 rounded-sm border border-dashed border-input bg-muted/40 px-4 py-12 text-center hover:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring">
-              <FileSpreadsheet aria-hidden className="size-8 text-primary" />
+              {reading ? (
+                <LoaderCircle aria-hidden className="size-8 animate-spin text-primary" />
+              ) : (
+                <FileSpreadsheet aria-hidden className="size-8 text-primary" />
+              )}
               <p className="font-medium" role="status">{reading ? t("reading") : t("drop")}</p>
-              <p className="text-xs text-muted-foreground">{t("formats")}</p>
+              <p className="text-xs text-muted-foreground">{reading ? fileName : t("formats")}</p>
               <input
                 type="file"
                 aria-label={t("choose")}
                 accept=".csv,.xlsx,.xls"
+                disabled={reading}
                 className="absolute inset-0 cursor-pointer opacity-0"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -245,11 +253,13 @@ export function RosterUpload() {
               {employees.length > 0 && (
                 <Button
                   className="h-10 px-5"
+                  disabled={opening}
                   onClick={() => {
-                    if (saveRoster(fileName, employees)) router.push("/dashboard");
+                    if (saveRoster(fileName, employees)) startOpening(() => router.push("/dashboard"));
                     else setProblem("notSaved");
                   }}
                 >
+                  {opening && <LoaderCircle aria-hidden className="animate-spin" />}
                   {t("use")}
                 </Button>
               )}
