@@ -55,8 +55,8 @@ export function HeaderNav() {
                 </span>
               </>
             );
-            return key === "dashboard" ? (
-              <Link key={key} href="/dashboard" onClick={close} className={`${item} hover:bg-accent`}>
+            return key === "dashboard" || key === "roster" ? (
+              <Link key={key} href={`/${key}`} onClick={close} className={`${item} hover:bg-accent`}>
                 {body}
               </Link>
             ) : (

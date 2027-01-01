@@ -4,11 +4,13 @@ import { Bell, ChevronDown, LogIn, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Logo, Wordmark } from "@/components/logo";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useRoster } from "@/lib/roster/store";
 import { Controls, controlClass } from "./controls";
 
 const ALERTS = ["a1", "a2", "a3"] as const;
-const PLANNED = ["roster", "professions", "calendar", "copilot"] as const;
+const PAGES = ["dashboard", "roster"] as const;
+const PLANNED = ["professions", "calendar", "copilot"] as const;
 const tab = "flex h-12 shrink-0 items-center gap-1.5 border-b-4 px-4 text-sm whitespace-nowrap";
 
 /** Notice strip, masthead and service bar, as on a government portal. */
@@ -17,6 +19,8 @@ export function SiteHeader() {
   const nav = useTranslations("nav");
   const notice = useTranslations("landing")("notice");
   const login = useTranslations("login");
+  const pathname = usePathname();
+  const company = useRoster() ? t("yourCompany") : t("company");
 
   return (
     <header>
@@ -55,14 +59,14 @@ export function SiteHeader() {
                 </span>
                 {/* Still read out on small screens, where only the icon shows. */}
                 <span className="leading-tight max-lg:sr-only">
-                  <span className="block text-sm font-semibold">{t("company")}</span>
+                  <span className="block text-sm font-semibold">{company}</span>
                   <span className="block text-xs text-muted-foreground">{t("role")}</span>
                 </span>
                 <ChevronDown aria-hidden className="size-4 transition-transform group-data-popup-open:rotate-180 max-lg:hidden" />
               </PopoverTrigger>
               <PopoverContent align="end" className="w-64 gap-0 rounded-sm p-0">
                 <div className="border-b px-3 py-2">
-                  <p className="font-semibold">{t("company")}</p>
+                  <p className="font-semibold">{company}</p>
                   <p className="text-xs text-muted-foreground">{t("role")}</p>
                 </div>
                 <Link href="/login" className="flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted">
@@ -80,9 +84,19 @@ export function SiteHeader() {
           <Link href="/" className={`${tab} border-transparent hover:bg-white/10`}>
             {nav("home")}
           </Link>
-          <Link href="/dashboard" aria-current="page" className={`${tab} border-[#c2a14d] bg-white/10 font-semibold`}>
-            {nav("dashboard")}
-          </Link>
+          {PAGES.map((key) => {
+            const current = pathname === `/${key}`;
+            return (
+              <Link
+                key={key}
+                href={`/${key}`}
+                aria-current={current ? "page" : undefined}
+                className={`${tab} ${current ? "border-[#c2a14d] bg-white/10 font-semibold" : "border-transparent hover:bg-white/10"}`}
+              >
+                {nav(key)}
+              </Link>
+            );
+          })}
           {PLANNED.map((key) => (
             <span key={key} className={`${tab} border-transparent text-white/65`}>
               {nav(key)}

@@ -41,7 +41,8 @@
     "demo": "Sample alerts, not live data",
     "a1": "3 Iqamas expire within 30 days",
     "a2": "Accounting quota needs review",
-    "a3": "2 contracts renew automatically next month"
+    "a3": "2 contracts renew automatically next month",
+    "yourCompany": "Your company"
   },
   "gauge": "Position across Nitaqat bands",
   "landing": {
@@ -50,7 +51,7 @@
     "title": "Test a hire before you make it",
     "lead": "Try hires and resignations on a demo company's 26-week average, and see how many Saudi hires the next band needs.",
     "services": "Services",
-    "servicesLead": "The dashboard works today on demo data. The other services are being built.",
+    "servicesLead": "The dashboard and roster upload work today. The other services are being built.",
     "available": "Available",
     "stats": "Demo company today",
     "ratio": "Saudization",
@@ -62,7 +63,7 @@
     "s2": "Add hires or resignations",
     "s3": "Read your band and forecast",
     "footer": "An independent product, not affiliated with any government body. Demo figures are not for compliance use.",
-    "d_roster": "Import Qiwa and GOSI exports and flag gaps.",
+    "d_roster": "Load your employee list from Excel or CSV.",
     "d_professions": "Saudization progress for each restricted profession.",
     "d_calendar": "Iqama, work permit, passport and contract dates.",
     "d_copilot": "Labor law answers with article citations.",
@@ -110,8 +111,6 @@
     "required": "{count, plural, =0 {No extra hires needed} one {# Saudi hire needed} other {# Saudi hires needed}}",
     "unreachable": "Hiring alone won't reach this band by that date",
     "requiredHint": "Hired today, on top of your scenario.",
-    "home": "Home",
-    "breadcrumb": "Breadcrumb",
     "examples": "Examples",
     "position": "Saudization position",
     "measure": "Measure",
@@ -119,6 +118,59 @@
     "band": "Band",
     "saudiUnits": "Saudi units",
     "expatUnits": "Expat units",
-    "change": "Change from today (points)"
+    "change": "Change roster",
+    "upload": "Upload your roster",
+    "yourRoster": "{file}: {count} employees. Figures as of {date}."
+  },
+  "page": {
+    "home": "Home",
+    "breadcrumb": "Breadcrumb"
+  },
+  "roster": {
+    "title": "Roster upload",
+    "intro": "Load your employee list to see your own position on the dashboard.",
+    "inUse": "In use: {file}, {count} employees.",
+    "remove": "Remove and use demo data",
+    "fileTitle": "Employee file",
+    "template": "Download template",
+    "choose": "Excel or CSV file",
+    "privacy": "The file is read in this browser and is not sent to a server. Employee ID, Saudi or not, wage, dates and flags stay saved in this browser until you remove them. Avoid shared computers.",
+    "leavers": "Include people who left in the last 26 weeks, with their end date. Without them the 26-week average is wrong.",
+    "tooBig": "The file is larger than 5 MB.",
+    "unreadable": "This file could not be read. Save it as .xlsx or .csv and try again.",
+    "tooMany": "The file has more than 5,000 rows.",
+    "notSaved": "The browser would not save the roster. Storage may be blocked or full.",
+    "checkTitle": "Check: {file}",
+    "missing": "Missing columns: {columns}",
+    "summary": "{count} employees ready: {saudis} Saudi, {others} non-Saudi.",
+    "skipped": "{count, plural, one {# row has a problem and will be left out, which changes your ratio.} other {# rows have problems and will be left out, which changes your ratio.}}",
+    "row": "Row",
+    "column": "Column",
+    "problem": "Problem",
+    "moreErrors": "{count} more not shown.",
+    "use": "Use this roster ({count})",
+    "columnsTitle": "Columns",
+    "columnsHint": "The first row of the first sheet holds the column names.",
+    "needed": "Needed",
+    "accepts": "Accepted values",
+    "required": "Required",
+    "optional": "Optional",
+    "errors": {
+      "required": "Empty",
+      "invalid": "Value not recognised",
+      "hijri": "Hijri date. Use the Gregorian date.",
+      "beforeHire": "Earlier than the hire date",
+      "duplicate": "Same ID as an earlier row"
+    },
+    "help": {
+      "id": "Any unique value. Row number if empty.",
+      "nationality": "Saudi, KSA or سعودي count as Saudi. Anything else is non-Saudi.",
+      "wage": "GOSI wage in SAR. May be empty for non-Saudis.",
+      "hireDate": "YYYY-MM-DD or DD/MM/YYYY, Gregorian.",
+      "endDate": "First day no longer employed.",
+      "disabled": "yes or no",
+      "partTime": "yes or no",
+      "qiwa": "yes or no. Empty means yes."
+    }
   }
 }

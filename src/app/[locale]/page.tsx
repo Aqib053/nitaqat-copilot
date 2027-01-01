@@ -160,14 +160,23 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
             <ul className="grid gap-4 sm:grid-cols-2">
               {SERVICES.filter(([key]) => key !== "dashboard").map(([key, Icon]) => (
-                <li key={key} className="reveal flex flex-col rounded-lg border bg-card p-6 transition-colors hover:border-primary">
+                <li key={key} className="reveal relative flex flex-col rounded-lg border bg-card p-6 transition-colors hover:border-primary">
                   <span className="flex items-center justify-between">
                     <span className="grid size-12 place-items-center rounded-md bg-accent text-primary">
                       <Icon aria-hidden className="size-6" />
                     </span>
-                    <span className="rounded border px-2 py-1 text-xs font-medium text-muted-foreground">{nav("soon")}</span>
+                    <span className="rounded border px-2 py-1 text-xs font-medium text-muted-foreground">
+                      {key === "roster" ? t("available") : nav("soon")}
+                    </span>
                   </span>
-                  <h3 className="mt-5 text-lg font-semibold">{nav(key)}</h3>
+                  <h3 className="mt-5 text-lg font-semibold">
+                    {key === "roster" ? (
+                      // The link stretches over the whole tile.
+                      <Link href="/roster" className="after:absolute after:inset-0">{nav(key)}</Link>
+                    ) : (
+                      nav(key)
+                    )}
+                  </h3>
                   <p className="mt-1 text-sm text-muted-foreground">{t(`d_${key}`)}</p>
                 </li>
               ))}

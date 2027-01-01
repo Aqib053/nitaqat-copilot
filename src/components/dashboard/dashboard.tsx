@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -20,9 +20,12 @@ import {
   type Band,
   type Snapshot,
 } from "@/lib/nitaqat/nitaqatCalculator";
+import { quarterEnds } from "@/lib/nitaqat/quarterEnds";
+import { useRoster } from "@/lib/roster/store";
 import { BandBadge } from "./band-badge";
 import { formatDate } from "./format-date";
 import { ForecastChart } from "./forecast-chart";
+import { PageHeader } from "./page-header";
 import { Panel } from "./panel";
 
 const EMPTY = { saudiHires: 0, expatHires: 0, saudiExits: 0, expatExits: 0 };
@@ -32,8 +35,6 @@ const PRESETS: Record<string, Changes & { delayed: boolean }> = {
   hireMix: { ...EMPTY, saudiHires: 3, expatHires: 12, delayed: true },
   resign: { ...EMPTY, saudiExits: 4, delayed: false },
 };
-const NEXT_MONTH = "2027-01-31";
-const TARGET_DATES = ["2027-03-31", "2027-06-30", "2027-09-30", "2027-12-31"];
 const selectClass = "h-10 w-full rounded-sm border border-input bg-card px-2 text-sm";
 const inputClass = "h-10 rounded-sm bg-card";
 const label = "block text-sm font-medium";
@@ -53,21 +54,27 @@ export function Dashboard() {
   const [delayed, setDelayed] = useState(false);
   const [wage, setWage] = useState(4000);
   const [targetBand, setTargetBand] = useState<Band>("highGreen");
-  const [targetDate, setTargetDate] = useState("2027-09-30");
+  const [quarter, setQuarter] = useState(2);
+
+  const roster = useRoster();
+  const employees = roster?.employees ?? MOCK_EMPLOYEES;
+  const asOf = roster?.asOf ?? MOCK_AS_OF;
+  const targetDates = quarterEnds(asOf);
+  const targetDate = targetDates[quarter];
 
   const curves = curvesFor(sector);
-  const effectiveDate = delayed ? NEXT_MONTH : MOCK_AS_OF;
-  const roster = applyScenario(MOCK_EMPLOYEES, { ...changes, effectiveDate, saudiWage: wage });
+  const effectiveDate = delayed ? addDays(asOf, 31) : asOf;
+  const planned = applyScenario(employees, { ...changes, effectiveDate, saudiWage: wage });
 
-  const today = rollingAverage(MOCK_EMPLOYEES, MOCK_AS_OF);
+  const today = rollingAverage(employees, asOf);
   const settledDate = addDays(effectiveDate, 26 * 7);
-  const after = snapshot(roster, effectiveDate);
-  const settled = rollingAverage(roster, settledDate);
-  const points = forecast(roster, MOCK_AS_OF, 52, curves);
+  const after = snapshot(planned, effectiveDate);
+  const settled = rollingAverage(planned, settledDate);
+  const points = forecast(planned, asOf, 52, curves);
   const required = requiredSaudiHires({
-    employees: roster,
+    employees: planned,
     curves,
-    hireDate: MOCK_AS_OF,
+    hireDate: asOf,
     targetDate,
     targetBand,
     saudiWage: wage,
@@ -84,16 +91,19 @@ export function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <nav aria-label={t("breadcrumb")} className="flex items-center gap-1 text-sm text-muted-foreground">
-        <Link href="/" className="text-primary hover:underline">{t("home")}</Link>
-        <ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
-        <span aria-current="page">{t("title")}</span>
-      </nav>
-
-      <header className="space-y-1 border-b pb-4">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
-      </header>
+      <PageHeader title={t("title")}>
+        {roster ? (
+          <>
+            {t("yourRoster", { file: roster.fileName, count: roster.employees.length, date: formatDate(asOf, locale) })}{" "}
+            <Link href="/roster" className="text-primary underline underline-offset-2">{t("change")}</Link>
+          </>
+        ) : (
+          <>
+            {t("subtitle")}{" "}
+            <Link href="/roster" className="text-primary underline underline-offset-2">{t("upload")}</Link>
+          </>
+        )}
+      </PageHeader>
 
       <p role="note" className="flex items-start gap-2 rounded-sm border border-amber-600/40 bg-amber-500/10 px-3 py-2 text-sm">
         <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
@@ -242,9 +252,9 @@ export function Dashboard() {
           </label>
           <label className="space-y-1.5">
             <span className={label}>{t("targetDate")}</span>
-            <select className={selectClass} value={targetDate} onChange={(e) => setTargetDate(e.target.value)}>
-              {TARGET_DATES.map((d) => (
-                <option key={d} value={d}>
+            <select className={selectClass} value={quarter} onChange={(e) => setQuarter(Number(e.target.value))}>
+              {targetDates.map((d, i) => (
+                <option key={d} value={i}>
                   {formatDate(d, locale)}
                 </option>
               ))}
