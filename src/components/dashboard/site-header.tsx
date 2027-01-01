@@ -9,7 +9,7 @@ import { useRoster } from "@/lib/roster/store";
 import { Controls, controlClass } from "./controls";
 
 const ALERTS = ["a1", "a2", "a3"] as const;
-const PAGES = ["dashboard", "roster"] as const;
+const PAGES = ["dashboard", "roster", "eosb"] as const;
 const PLANNED = ["professions", "calendar", "copilot"] as const;
 const tab = "flex h-12 shrink-0 items-center gap-1.5 border-b-4 px-4 text-sm whitespace-nowrap";
 

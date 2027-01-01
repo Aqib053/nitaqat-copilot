@@ -1,4 +1,4 @@
-import { ArrowRight, Bot, Calendar, Gauge, Target, Upload } from "lucide-react";
+import { ArrowRight, Bot, Calculator, Calendar, Gauge, Target, Upload } from "lucide-react";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -15,6 +15,7 @@ import { addDays, bandOf, requiredSaudiHires, rollingAverage, snapshot } from "@
 const SERVICES = [
   ["dashboard", Gauge],
   ["roster", Upload],
+  ["eosb", Calculator],
   ["professions", Target],
   ["calendar", Calendar],
   ["copilot", Bot],
@@ -104,7 +105,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           <p className="mt-1 text-sm text-muted-foreground">{t("servicesLead")}</p>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map(([key, Icon]) => {
-              const href = key === "dashboard" || key === "roster" ? (`/${key}` as const) : null;
+              const href = key === "dashboard" || key === "roster" || key === "eosb" ? (`/${key}` as const) : null;
               return (
                 <li
                   key={key}
