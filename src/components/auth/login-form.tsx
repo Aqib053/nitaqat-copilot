@@ -1,21 +1,38 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { MailCheck } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
 import { errorKey } from "@/lib/auth/auth";
 import { supabase } from "@/lib/supabase/client";
 import { configured } from "@/lib/supabase/config";
 
 const input = "h-10 rounded-sm bg-card";
+const primary = "h-11 w-full rounded-sm bg-primary font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60";
+const link = "w-full text-sm font-medium text-primary underline-offset-4 hover:underline disabled:opacity-60";
 
-/** Email and password, for both logging in and creating an account. */
+// Read once: a confirmation link arrives as a full page load.
+const subscribe = () => () => {};
+
+/** The whole log-in card: log in, create an account, then wait for the confirmation email. */
 export function LoginForm() {
   const t = useTranslations("login");
   const locale = useLocale();
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  /** The address a confirmation email was sent to. */
+  const [sentTo, setSentTo] = useState("");
+  const query = useSyncExternalStore(subscribe, () => window.location.search, () => "");
+  const params = new URLSearchParams(query);
+  // Opened in another browser the code signs nobody in, but the address is confirmed.
+  const notice = params.has("error_code")
+    ? { text: t("errorLink"), error: true }
+    : params.has("code")
+      ? { text: t("confirmed"), error: false }
+      : null;
+  const shown = message ?? (creating ? null : notice);
 
   // A full load on purpose: the proxy has to see the new session cookie.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -31,6 +48,15 @@ export function LoginForm() {
     return () => data.subscription.unsubscribe();
   }, [locale]);
 
+  const emailRedirectTo = () => `${window.location.origin}/${locale}/login`;
+
+  async function resend() {
+    setBusy(true);
+    const { error } = await supabase().auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: emailRedirectTo() } });
+    setBusy(false);
+    setMessage(error ? { text: t(errorKey(error.code)), error: true } : { text: t("resent"), error: false });
+  }
+
   async function submit(form: FormData) {
     const text = (key: string) => String(form.get(key) ?? "").trim();
     const email = text("email");
@@ -43,7 +69,7 @@ export function LoginForm() {
           password,
           options: {
             data: { name: text("name"), company: text("company") },
-            emailRedirectTo: `${window.location.origin}/${locale}/login`,
+            emailRedirectTo: emailRedirectTo(),
           },
         })
       : await supabase().auth.signInWithPassword({ email, password });
@@ -51,19 +77,65 @@ export function LoginForm() {
     if (data.session) return goHome();
     setBusy(false);
     // No error and no session: Supabase is waiting for the email to be confirmed.
-    setMessage(error ? { text: t(errorKey(error.code)), error: true } : { text: t("checkEmail"), error: false });
+    if (error) setMessage({ text: t(errorKey(error.code)), error: true });
+    else setSentTo(email);
   }
+
+  const status = shown && (
+    <p role={shown.error ? "alert" : "status"} className={`text-sm ${shown.error ? "text-destructive" : "font-medium"}`}>
+      {shown.text}
+    </p>
+  );
+
+  const heading = (title: string, intro: string) => (
+    <>
+      <h1 className="text-xl font-semibold">{title}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{intro}</p>
+    </>
+  );
 
   if (!configured) {
     return (
-      <p role="alert" className="mt-5 rounded-sm bg-muted p-3 text-sm">
-        {t("notConfigured")}
-      </p>
+      <>
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        <p role="alert" className="mt-5 rounded-sm bg-muted p-3 text-sm">
+          {t("notConfigured")}
+        </p>
+      </>
+    );
+  }
+
+  if (sentTo) {
+    return (
+      <div className="space-y-4 text-center">
+        <MailCheck aria-hidden className="mx-auto size-12 text-primary" />
+        <div>
+          {heading(t("checkTitle"), t("checkText"))}
+          <p dir="ltr" className="mt-1 font-semibold wrap-anywhere">{sentTo}</p>
+        </div>
+        <p className="text-sm text-muted-foreground">{t("checkSpam")}</p>
+        {status}
+        <button
+          type="button"
+          className={primary}
+          onClick={() => {
+            setSentTo("");
+            setCreating(false);
+            setMessage(null);
+          }}
+        >
+          {t("backToLogin")}
+        </button>
+        <button type="button" className={link} disabled={busy} onClick={() => void resend()}>
+          {t("resend")}
+        </button>
+      </div>
     );
   }
 
   return (
     <>
+      {creating ? heading(t("create"), t("createIntro")) : heading(t("title"), t("intro"))}
       <form
         className="mt-5 space-y-4"
         onSubmit={(e) => {
@@ -103,23 +175,19 @@ export function LoginForm() {
           {creating && <span className="block text-xs font-normal text-muted-foreground">{t("passwordHint")}</span>}
         </label>
 
-        {message && (
-          <p role={message.error ? "alert" : "status"} className={`text-sm ${message.error ? "text-destructive" : ""}`}>
-            {message.text}
-          </p>
-        )}
+        {status}
 
         <button
           type="submit"
           disabled={busy}
-          className="h-11 w-full rounded-sm bg-primary font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
+          className={primary}
         >
           {busy ? t("wait") : creating ? t("create") : t("title")}
         </button>
       </form>
       <button
         type="button"
-        className="mt-3 w-full text-sm font-medium text-primary underline-offset-4 hover:underline"
+        className={`mt-3 ${link}`}
         onClick={() => {
           setCreating(!creating);
           setMessage(null);
