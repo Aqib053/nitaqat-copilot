@@ -11,7 +11,8 @@ import { Controls, controlClass } from "./controls";
 const ALERTS = ["a1", "a2", "a3"] as const;
 const PAGES = ["dashboard", "roster", "eosb"] as const;
 const PLANNED = ["professions", "calendar", "copilot"] as const;
-const tab = "flex h-12 shrink-0 items-center gap-1.5 border-b-4 px-4 text-sm whitespace-nowrap";
+// Phones and tablets: equal columns with wrapping labels, so nothing scrolls sideways.
+const tab = "flex min-h-12 items-center justify-center gap-1.5 border-b-4 px-1 text-center text-xs sm:text-sm lg:shrink-0 lg:px-4 lg:whitespace-nowrap";
 
 /** Notice strip, masthead and service bar. The home page has no service bar; log in has no account menu either. */
 export function SiteHeader() {
@@ -96,7 +97,7 @@ export function SiteHeader() {
 
       {signedIn && !home && (
       <nav aria-label={nav("menu")} className="bg-[#0a4d33] text-white">
-        <div className="flex overflow-x-auto md:px-2">
+        <div className="grid grid-cols-4 lg:flex lg:px-2">
           <Link href="/" className={`${tab} border-transparent hover:bg-white/10`}>
             {nav("home")}
           </Link>
@@ -114,7 +115,7 @@ export function SiteHeader() {
             );
           })}
           {PLANNED.map((key) => (
-            <span key={key} className={`${tab} border-transparent text-white/65`}>
+            <span key={key} className={`${tab} border-transparent text-white/65 max-lg:hidden`}>
               {nav(key)}
               <span className="text-xs">({nav("soon")})</span>
             </span>
