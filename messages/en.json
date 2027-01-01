@@ -11,7 +11,8 @@
     "copilot": "Labor law assistant",
     "soon": "Soon",
     "menu": "Menu",
-    "home": "Home"
+    "home": "Home",
+    "eosb": "End-of-service"
   },
   "bands": {
     "red": "Red",
@@ -50,7 +51,7 @@
     "title": "Check your Nitaqat position before you hire",
     "lead": "Upload your employee list or use the demo company. Test hires and resignations and see how many Saudi hires the next band needs.",
     "services": "Services",
-    "servicesLead": "The dashboard and roster upload work today. The other services are being built.",
+    "servicesLead": "The dashboard, roster upload and end-of-service calculator work today. The other services are being built.",
     "stats": "Demo company today",
     "ratio": "Saudization",
     "band": "Band",
@@ -69,7 +70,8 @@
     "d_dashboard": "Your band today, after a change, and over the next 52 weeks.",
     "start": "Upload your roster",
     "tryDemo": "Try with demo data",
-    "startService": "Start service"
+    "startService": "Start service",
+    "d_eosb": "Work out the award owed when someone leaves."
   },
   "login": {
     "title": "Log in",
@@ -183,5 +185,42 @@
     "nonSaudi": "Non-Saudi",
     "leftOut": "Rows left out",
     "preview": "First {count} rows as read"
+  },
+  "eosb": {
+    "title": "End-of-service calculator",
+    "intro": "The award owed when an employee leaves, under Articles 84 to 87 of the Labor Law.",
+    "details": "Employee details",
+    "fromRoster": "Fill from your roster",
+    "choose": "Choose an employee ID",
+    "wage": "Last monthly wage (SAR)",
+    "wageHint": "Basic wage plus the allowances that count as wage. The roster holds the GOSI wage, which may differ.",
+    "hireDate": "Hire date",
+    "lastDay": "Last working day",
+    "reason": "How the job ends",
+    "reasons": {
+      "employer": "Contract ended, or employer ended it",
+      "resigned": "Employee resigned",
+      "employerBreach": "Employee left because of the employer (Art. 81)",
+      "protected": "Force majeure, marriage or childbirth (Art. 87)",
+      "misconduct": "Dismissed for cause (Art. 80)"
+    },
+    "rules": {
+      "employer": "Full award, Article 84.",
+      "resigned": "Article 85: nothing under 2 years, one third from 2 to 5, two thirds above 5 and under 10, full from 10.",
+      "employerBreach": "Full award: leaving under Article 81 keeps all statutory rights.",
+      "protected": "Full award, Article 87. For marriage the resignation must be within 6 months, for childbirth within 3.",
+      "misconduct": "No award. Article 80 applies only to its listed cases, after the employee has had a chance to object."
+    },
+    "result": "Result",
+    "payable": "Award payable",
+    "service": "Length of service",
+    "length": "{years} years, {days} days",
+    "firstFive": "First 5 years, half a month each",
+    "afterFive": "Later years, one month each",
+    "full": "Full award",
+    "share": "Share payable",
+    "empty": "Enter the wage and both dates to see the award.",
+    "badDates": "The last working day is before the hire date.",
+    "disclaimer": "An estimate, not legal advice. It does not include unpaid salary, leave or deductions, and a contract may treat commissions differently (Art. 86)."
   }
 }
