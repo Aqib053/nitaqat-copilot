@@ -1,39 +1,200 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { MailCheck } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
-import { signIn } from "@/lib/session";
+import { errorKey } from "@/lib/auth/auth";
+import { supabase } from "@/lib/supabase/client";
+import { configured } from "@/lib/supabase/config";
 
 const input = "h-10 rounded-sm bg-card";
+const primary = "h-11 w-full rounded-sm bg-primary font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60";
+const link = "w-full text-sm font-medium text-primary underline-offset-4 hover:underline disabled:opacity-60";
 
+// Read once: a confirmation link arrives as a full page load.
+const subscribe = () => () => {};
+
+/** The whole log-in card: log in, create an account, then wait for the confirmation email. */
 export function LoginForm() {
   const t = useTranslations("login");
   const locale = useLocale();
+  const [creating, setCreating] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
+  /** The address a confirmation email was sent to. */
+  const [sentTo, setSentTo] = useState("");
+  const query = useSyncExternalStore(subscribe, () => window.location.search, () => "");
+  const params = new URLSearchParams(query);
+  // Opened in another browser the code signs nobody in, but the address is confirmed.
+  const notice = params.has("error_code")
+    ? { text: t("errorLink"), error: true }
+    : params.has("code")
+      ? { text: t("confirmed"), error: false }
+      : null;
+  const shown = message ?? (creating ? null : notice);
+
+  // A full load on purpose: the proxy has to see the new session cookie.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  const goHome = () => window.location.assign(`/${locale}`);
+
+  // An email confirmation link lands here with a code, which the client exchanges for a session.
+  useEffect(() => {
+    if (!configured || !new URLSearchParams(window.location.search).has("code")) return;
+    const { data } = supabase().auth.onAuthStateChange((_event, session) => {
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      if (session) window.location.assign(`/${locale}`);
+    });
+    return () => data.subscription.unsubscribe();
+  }, [locale]);
+
+  const emailRedirectTo = () => `${window.location.origin}/${locale}/login`;
+
+  async function resend() {
+    setBusy(true);
+    const { error } = await supabase().auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: emailRedirectTo() } });
+    setBusy(false);
+    setMessage(error ? { text: t(errorKey(error.code)), error: true } : { text: t("resent"), error: false });
+  }
+
+  async function submit(form: FormData) {
+    const text = (key: string) => String(form.get(key) ?? "").trim();
+    const email = text("email");
+    const password = String(form.get("password"));
+    setBusy(true);
+    setMessage(null);
+    const { data, error } = creating
+      ? await supabase().auth.signUp({
+          email,
+          password,
+          options: {
+            data: { name: text("name"), company: text("company") },
+            emailRedirectTo: emailRedirectTo(),
+          },
+        })
+      : await supabase().auth.signInWithPassword({ email, password });
+
+    if (data.session) return goHome();
+    setBusy(false);
+    // No error and no session: Supabase is waiting for the email to be confirmed.
+    if (error) setMessage({ text: t(errorKey(error.code)), error: true });
+    else setSentTo(email);
+  }
+
+  const status = shown && (
+    <p role={shown.error ? "alert" : "status"} className={`text-sm ${shown.error ? "text-destructive" : "font-medium"}`}>
+      {shown.text}
+    </p>
+  );
+
+  const heading = (title: string, intro: string) => (
+    <>
+      <h1 className="text-xl font-semibold">{title}</h1>
+      <p className="mt-1 text-sm text-muted-foreground">{intro}</p>
+    </>
+  );
+
+  if (!configured) {
+    return (
+      <>
+        <h1 className="text-xl font-semibold">{t("title")}</h1>
+        <p role="alert" className="mt-5 rounded-sm bg-muted p-3 text-sm">
+          {t("notConfigured")}
+        </p>
+      </>
+    );
+  }
+
+  if (sentTo) {
+    return (
+      <div className="space-y-4 text-center">
+        <MailCheck aria-hidden className="mx-auto size-12 text-primary" />
+        <div>
+          {heading(t("checkTitle"), t("checkText"))}
+          <p dir="ltr" className="mt-1 font-semibold wrap-anywhere">{sentTo}</p>
+        </div>
+        <p className="text-sm text-muted-foreground">{t("checkSpam")}</p>
+        {status}
+        <button
+          type="button"
+          className={primary}
+          onClick={() => {
+            setSentTo("");
+            setCreating(false);
+            setMessage(null);
+          }}
+        >
+          {t("backToLogin")}
+        </button>
+        <button type="button" className={link} disabled={busy} onClick={() => void resend()}>
+          {t("resend")}
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <form
-      className="mt-5 space-y-4"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget);
-        signIn({ name: String(data.get("name")).trim(), company: String(data.get("company")).trim() });
-        // A full load on purpose: the session cookie changed.
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        window.location.assign(`/${locale}`);
-      }}
-    >
-      <label className="block space-y-1.5 text-sm font-medium">
-        <span>{t("name")}</span>
-        {/* The pattern rejects input that is only spaces. */}
-        <Input className={input} name="name" autoComplete="name" required maxLength={60} pattern=".*\S.*" />
-      </label>
-      <label className="block space-y-1.5 text-sm font-medium">
-        <span>{t("company")}</span>
-        <Input className={input} name="company" autoComplete="organization" required maxLength={60} pattern=".*\S.*" />
-      </label>
-      <button type="submit" className="h-11 w-full rounded-sm bg-primary font-semibold text-primary-foreground hover:opacity-90">
-        {t("title")}
+    <>
+      {creating ? heading(t("create"), t("createIntro")) : heading(t("title"), t("intro"))}
+      <form
+        className="mt-5 space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit(new FormData(e.currentTarget));
+        }}
+      >
+        {creating &&
+          (["name", "company"] as const).map((key) => (
+            <label key={key} className="block space-y-1.5 text-sm font-medium">
+              <span>{t(key)}</span>
+              {/* The pattern rejects input that is only spaces. */}
+              <Input
+                className={input}
+                name={key}
+                autoComplete={key === "name" ? "name" : "organization"}
+                required
+                maxLength={60}
+                pattern=".*\S.*"
+              />
+            </label>
+          ))}
+        <label className="block space-y-1.5 text-sm font-medium">
+          <span>{t("email")}</span>
+          <Input className={input} name="email" type="email" autoComplete="email" required />
+        </label>
+        <label className="block space-y-1.5 text-sm font-medium">
+          <span>{t("password")}</span>
+          <Input
+            className={input}
+            name="password"
+            type="password"
+            autoComplete={creating ? "new-password" : "current-password"}
+            required
+            minLength={creating ? 8 : undefined}
+          />
+          {creating && <span className="block text-xs font-normal text-muted-foreground">{t("passwordHint")}</span>}
+        </label>
+
+        {status}
+
+        <button
+          type="submit"
+          disabled={busy}
+          className={primary}
+        >
+          {busy ? t("wait") : creating ? t("create") : t("title")}
+        </button>
+      </form>
+      <button
+        type="button"
+        className={`mt-3 ${link}`}
+        onClick={() => {
+          setCreating(!creating);
+          setMessage(null);
+        }}
+      >
+        {creating ? t("haveAccount") : t("noAccount")}
       </button>
-    </form>
+    </>
   );
 }

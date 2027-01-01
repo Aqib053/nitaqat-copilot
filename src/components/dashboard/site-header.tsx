@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Logo, Wordmark } from "@/components/logo";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Link, usePathname } from "@/i18n/navigation";
-import { signOut, useSession } from "@/lib/session";
+import { signOut, useProfile } from "@/lib/auth/session";
 import { Controls, controlClass } from "./controls";
 
 const ALERTS = ["a1", "a2", "a3"] as const;
@@ -20,7 +20,7 @@ export function SiteHeader() {
   const nav = useTranslations("nav");
   const notice = useTranslations("landing")("notice");
   const pathname = usePathname();
-  const session = useSession();
+  const session = useProfile();
   const locale = useLocale();
   const signedIn = pathname !== "/login";
   const home = pathname === "/";
