@@ -42,8 +42,8 @@ const cell = "px-4 py-3 text-start max-sm:px-3";
 /** Columns a phone can do without, so the band stays in view. */
 const wide = "max-sm:hidden";
 
-export function Simulator() {
-  const t = useTranslations("simulator");
+export function Dashboard() {
+  const t = useTranslations("dashboard");
   const bands = useTranslations("bands");
   const sectors = useTranslations("sectors");
   const locale = useLocale();

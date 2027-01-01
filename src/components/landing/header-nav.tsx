@@ -7,7 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Link } from "@/i18n/navigation";
 
 const SERVICES = [
-  ["simulator", Gauge],
+  ["dashboard", Gauge],
   ["roster", Upload],
   ["professions", Target],
   ["calendar", Calendar],
@@ -55,8 +55,8 @@ export function HeaderNav() {
                 </span>
               </>
             );
-            return key === "simulator" ? (
-              <Link key={key} href="/simulator" onClick={close} className={`${item} hover:bg-accent`}>
+            return key === "dashboard" ? (
+              <Link key={key} href="/dashboard" onClick={close} className={`${item} hover:bg-accent`}>
                 {body}
               </Link>
             ) : (

@@ -80,8 +80,8 @@ export function SiteHeader() {
           <Link href="/" className={`${tab} border-transparent hover:bg-white/10`}>
             {nav("home")}
           </Link>
-          <Link href="/simulator" aria-current="page" className={`${tab} border-[#c2a14d] bg-white/10 font-semibold`}>
-            {nav("simulator")}
+          <Link href="/dashboard" aria-current="page" className={`${tab} border-[#c2a14d] bg-white/10 font-semibold`}>
+            {nav("dashboard")}
           </Link>
           {PLANNED.map((key) => (
             <span key={key} className={`${tab} border-transparent text-white/65`}>

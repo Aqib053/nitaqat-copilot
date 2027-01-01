@@ -14,7 +14,7 @@ import { curvesFor, MOCK_AS_OF, MOCK_EMPLOYEES } from "@/lib/mock/company";
 import { addDays, bandOf, requiredSaudiHires, rollingAverage, snapshot, thresholds } from "@/lib/nitaqat/nitaqatCalculator";
 
 const SERVICES = [
-  ["simulator", Gauge],
+  ["dashboard", Gauge],
   ["roster", Upload],
   ["professions", Target],
   ["calendar", Calendar],
@@ -51,7 +51,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
 
   const cta = (
     <Link
-      href="/simulator"
+      href="/dashboard"
       className="group inline-flex h-11 items-center gap-2 rounded-md bg-white px-5 font-semibold text-[#0a4d33] transition-colors hover:bg-emerald-50"
     >
       {t("open")}
@@ -76,7 +76,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <Link href="/login" className="flex h-10 items-center rounded-md border border-primary px-4 text-sm font-semibold whitespace-nowrap text-primary transition-colors hover:bg-accent">
               {login("title")}
             </Link>
-            <Link href="/simulator" className="flex h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90 max-md:hidden">
+            <Link href="/dashboard" className="flex h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90 max-md:hidden">
               {t("open")}
             </Link>
           </div>
@@ -127,7 +127,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           <div className="mt-8 grid gap-4 lg:grid-cols-[5fr_7fr]">
             {/* The one working service gets the large card. */}
             <Link
-              href="/simulator"
+              href="/dashboard"
               className="reveal group flex flex-col rounded-lg bg-[#0a4d33] p-6 text-white transition-colors hover:bg-[#0c5c3d]"
             >
               <span className="flex items-center justify-between">
@@ -136,8 +136,8 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
                 </span>
                 <span className="rounded bg-emerald-300 px-2 py-1 text-xs font-semibold text-emerald-950">{t("available")}</span>
               </span>
-              <span className="mt-5 text-xl font-semibold">{nav("simulator")}</span>
-              <span className="mt-1 text-emerald-50/80">{t("d_simulator")}</span>
+              <span className="mt-5 text-xl font-semibold">{nav("dashboard")}</span>
+              <span className="mt-1 text-emerald-50/80">{t("d_dashboard")}</span>
 
               <span className="mt-6 block flex-1 content-end">
                 <span className="block rounded-md bg-card p-4 text-card-foreground">
@@ -159,7 +159,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             </Link>
 
             <ul className="grid gap-4 sm:grid-cols-2">
-              {SERVICES.filter(([key]) => key !== "simulator").map(([key, Icon]) => (
+              {SERVICES.filter(([key]) => key !== "dashboard").map(([key, Icon]) => (
                 <li key={key} className="reveal flex flex-col rounded-lg border bg-card p-6 transition-colors hover:border-primary">
                   <span className="flex items-center justify-between">
                     <span className="grid size-12 place-items-center rounded-md bg-accent text-primary">
@@ -206,7 +206,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
             <p className="font-semibold text-white">{t("links")}</p>
             <a href="#services" className="hover:underline">{t("services")}</a>
             <a href="#how" className="hover:underline">{t("howItWorks")}</a>
-            <Link href="/simulator" className="hover:underline">{t("open")}</Link>
+            <Link href="/dashboard" className="hover:underline">{t("open")}</Link>
           </nav>
         </div>
       </footer>

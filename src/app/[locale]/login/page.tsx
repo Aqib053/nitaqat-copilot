@@ -45,7 +45,7 @@ export default async function Login({ params }: PageProps<"/[locale]/login">) {
               {t("title")}
             </button>
           </fieldset>
-          <Link href="/simulator" className="mt-3 flex h-10 items-center justify-center rounded-md border font-semibold transition-colors hover:bg-muted">
+          <Link href="/dashboard" className="mt-3 flex h-10 items-center justify-center rounded-md border font-semibold transition-colors hover:bg-muted">
             {t("demo")}
           </Link>
         </div>
