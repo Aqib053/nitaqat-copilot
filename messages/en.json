@@ -46,34 +46,30 @@
   },
   "gauge": "Position across Nitaqat bands",
   "landing": {
-    "open": "Open dashboard",
     "kicker": "For HR and government relations teams in Saudi Arabia",
-    "title": "Test a hire before you make it",
-    "lead": "Try hires and resignations on a demo company's 26-week average, and see how many Saudi hires the next band needs.",
+    "title": "Check your Nitaqat position before you hire",
+    "lead": "Upload your employee list or use the demo company. Test hires and resignations and see how many Saudi hires the next band needs.",
     "services": "Services",
     "servicesLead": "The dashboard and roster upload work today. The other services are being built.",
-    "available": "Available",
     "stats": "Demo company today",
     "ratio": "Saudization",
     "band": "Band",
     "employees": "Employees",
     "needed": "Saudi hires to High Green",
-    "stepsTitle": "How to use the dashboard",
-    "s1": "Pick your economic activity",
-    "s2": "Add hires or resignations",
-    "s3": "Read your band and forecast",
+    "stepsTitle": "How it works",
+    "s1": "Upload your employee list",
+    "s2": "Check the rows",
+    "s3": "See your band and test changes",
     "footer": "An independent product, not affiliated with any government body. Demo figures are not for compliance use.",
     "d_roster": "Load your employee list from Excel or CSV.",
     "d_professions": "Saudization progress for each restricted profession.",
     "d_calendar": "Iqama, work permit, passport and contract dates.",
     "d_copilot": "Labor law answers with article citations.",
-    "howItWorks": "How it works",
     "notice": "Demo version. An independent product, not a government service.",
-    "service": "Service",
-    "status": "Status",
-    "links": "Links",
-    "seeSteps": "See the steps on this page",
-    "d_dashboard": "Your band today, after a change, and over the next 52 weeks."
+    "d_dashboard": "Your band today, after a change, and over the next 52 weeks.",
+    "start": "Upload your roster",
+    "tryDemo": "Try with demo data",
+    "startService": "Start service"
   },
   "login": {
     "title": "Log in",
@@ -177,6 +173,12 @@
       "qiwa": "yes or no. Empty means yes."
     },
     "drop": "Drop the file here, or click to choose",
-    "formats": "Excel (.xlsx, .xls) or CSV, up to 5 MB"
+    "formats": "Excel (.xlsx, .xls) or CSV, up to 5 MB",
+    "step1": "Upload file",
+    "step2": "Check rows",
+    "step3": "View dashboard",
+    "reading": "Reading the file…",
+    "another": "Choose another file",
+    "fewRows": "Very few employees. One person changes the percentage a lot, so treat the band with care."
   }
 }

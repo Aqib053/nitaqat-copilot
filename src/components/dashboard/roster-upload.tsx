@@ -10,10 +10,13 @@ import { readRows } from "@/lib/roster/readRows";
 import { removeRoster, saveRoster, useRoster } from "@/lib/roster/store";
 import { container, PageHeader } from "./page-header";
 import { Panel } from "./panel";
+import { Stepper } from "./stepper";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_ROWS = 5000;
 const SHOWN = 20;
+/** Below this a percentage swings too much to mean anything. */
+const SMALL = 10;
 
 const COLUMNS: [Field, string, boolean][] = [
   ["id", "Employee ID", false],
@@ -41,17 +44,22 @@ export function RosterUpload() {
   const [result, setResult] = useState<ParsedRoster | null>(null);
   const [problem, setProblem] = useState<"tooBig" | "unreadable" | "tooMany" | "notSaved" | null>(null);
 
+  const [reading, setReading] = useState(false);
+
   async function open(file: File) {
     setResult(null);
     setProblem(null);
     setFileName(file.name);
     if (file.size > MAX_BYTES) return setProblem("tooBig");
+    setReading(true);
     try {
       const rows = await readRows(file);
       if (rows.length > MAX_ROWS + 1) return setProblem("tooMany");
       setResult(parseRoster(rows));
     } catch {
       setProblem("unreadable");
+    } finally {
+      setReading(false);
     }
   }
 
@@ -66,6 +74,8 @@ export function RosterUpload() {
 
       <div className={`${container} grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_26rem]`}>
         <div className="min-w-0 space-y-5">
+          <Stepper steps={[t("step1"), t("step2"), t("step3")]} current={result ? 1 : 0} />
+
           {saved && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border bg-card px-4 py-3 text-sm">
               <p className="font-medium">{t("inUse", { file: saved.fileName, count: saved.employees.length })}</p>
@@ -75,6 +85,7 @@ export function RosterUpload() {
             </div>
           )}
 
+          {!result && (
           <Panel
             title={t("fileTitle")}
             action={
@@ -88,7 +99,7 @@ export function RosterUpload() {
               {/* The file input covers the box, so a click or a dropped file both reach it. */}
               <div className="relative flex flex-col items-center gap-2 rounded-sm border border-dashed border-input bg-muted/40 px-4 py-8 text-center hover:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring">
                 <FileSpreadsheet aria-hidden className="size-7 text-primary" />
-                <p className="text-sm font-medium">{t("drop")}</p>
+                <p className="text-sm font-medium" role="status">{reading ? t("reading") : t("drop")}</p>
                 <p className="text-xs text-muted-foreground">{t("formats")}</p>
                 <input
                   type="file"
@@ -114,9 +125,18 @@ export function RosterUpload() {
               )}
             </div>
           </Panel>
+          )}
 
       {result && (
-        <Panel title={t("checkTitle", { file: fileName })} flush>
+        <Panel
+          title={t("checkTitle", { file: fileName })}
+          action={
+            <Button variant="link" size="sm" onClick={() => setResult(null)}>
+              {t("another")}
+            </Button>
+          }
+          flush
+        >
           <div role="status" className="space-y-2 border-b p-4 text-sm">
             {result.missing.length > 0 ? (
               <p className="font-medium text-red-700 dark:text-red-400">
@@ -127,6 +147,7 @@ export function RosterUpload() {
                 {t("summary", { count: employees.length, saudis, others: employees.length - saudis })}
               </p>
             )}
+            {employees.length > 0 && employees.length < SMALL && <p className="text-amber-700 dark:text-amber-400">{t("fewRows")}</p>}
             {skipped > 0 && <p className="text-red-700 dark:text-red-400">{t("skipped", { count: skipped })}</p>}
           </div>
 

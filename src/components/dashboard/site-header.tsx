@@ -13,14 +13,15 @@ const PAGES = ["dashboard", "roster"] as const;
 const PLANNED = ["professions", "calendar", "copilot"] as const;
 const tab = "flex h-12 shrink-0 items-center gap-1.5 border-b-4 px-4 text-sm whitespace-nowrap";
 
-/** Notice strip, masthead and service bar, as on a government portal. */
-export function SiteHeader() {
+/** Notice strip, masthead and service bar, shared by every page. `signedIn` adds alerts and the account menu. */
+export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const t = useTranslations("topbar");
   const nav = useTranslations("nav");
   const notice = useTranslations("landing")("notice");
   const login = useTranslations("login");
   const pathname = usePathname();
   const company = useRoster() ? t("yourCompany") : t("company");
+  const home = pathname === "/";
 
   return (
     <header>
@@ -35,6 +36,13 @@ export function SiteHeader() {
 
           <div className="flex min-w-0 items-center gap-2">
             <Controls />
+            {!signedIn && pathname !== "/login" && (
+              <Link href="/login" className="flex h-10 items-center rounded-md bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground hover:opacity-90">
+                {login("title")}
+              </Link>
+            )}
+            {signedIn && (
+              <>
             <Popover>
               <PopoverTrigger className={`${controlClass} relative`} aria-label={t("alerts")}>
                 <Bell className="size-4" />
@@ -75,13 +83,15 @@ export function SiteHeader() {
                 </Link>
               </PopoverContent>
             </Popover>
+              </>
+            )}
           </div>
         </div>
       </div>
 
       <nav aria-label={nav("menu")} className="bg-[#0a4d33] text-white">
         <div className="flex overflow-x-auto md:px-2">
-          <Link href="/" className={`${tab} border-transparent hover:bg-white/10`}>
+          <Link href="/" aria-current={home ? "page" : undefined} className={`${tab} ${home ? "border-[#c2a14d] bg-white/10 font-semibold" : "border-transparent hover:bg-white/10"}`}>
             {nav("home")}
           </Link>
           {PAGES.map((key) => {
