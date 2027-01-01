@@ -35,15 +35,13 @@
     "minimum": "{band} minimum {value}"
   },
   "topbar": {
-    "company": "Demo Contracting Co.",
-    "role": "HR Director",
     "theme": "Toggle dark mode",
     "alerts": "Alerts",
     "demo": "Sample alerts, not live data",
     "a1": "3 Iqamas expire within 30 days",
     "a2": "Accounting quota needs review",
     "a3": "2 contracts renew automatically next month",
-    "yourCompany": "Your company"
+    "logout": "Log out"
   },
   "gauge": "Position across Nitaqat bands",
   "landing": {
@@ -68,17 +66,16 @@
     "d_copilot": "Labor law answers with article citations.",
     "notice": "Demo version. An independent product, not a government service.",
     "d_dashboard": "Your band today, after a change, and over the next 52 weeks.",
-    "start": "Upload your roster",
-    "tryDemo": "Try with demo data",
     "startService": "Start service",
-    "d_eosb": "Work out the award owed when someone leaves."
+    "d_eosb": "Work out the award owed when someone leaves.",
+    "goToDashboard": "Go to dashboard"
   },
   "login": {
     "title": "Log in",
-    "notice": "Accounts aren't connected yet. You can use the demo without signing in.",
-    "email": "Work email",
-    "password": "Password",
-    "demo": "Continue to the demo"
+    "intro": "Enter your name and company to continue.",
+    "name": "Your name",
+    "company": "Company name",
+    "notice": "Demo sign-in: there is no password and no account, so anyone can enter. Do not treat it as security."
   },
   "dashboard": {
     "title": "Dashboard",

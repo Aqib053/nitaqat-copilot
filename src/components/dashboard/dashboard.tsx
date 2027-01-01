@@ -39,7 +39,7 @@ const selectClass = "h-10 w-full rounded-sm border border-input bg-card px-2 tex
 const inputClass = "h-10 rounded-sm bg-card";
 const label = "block text-sm font-medium";
 const MAX_CHANGE = 50;
-const cell = "px-4 py-3 text-start max-sm:px-3";
+const cell = "px-4 py-3 text-start max-sm:px-2";
 /** Columns a phone can do without, so the band stays in view. */
 const wide = "max-sm:hidden";
 
@@ -237,7 +237,7 @@ export function Dashboard() {
               {rows.map(([name, row], i) => (
                 <tr key={i}>
                   <th scope="row" className={`${cell} font-medium`}>{name}</th>
-                  <td className={`${cell} text-lg font-semibold`}>
+                  <td className={`${cell} text-lg font-semibold max-sm:text-base`}>
                     <span dir="ltr">{row.ratio.toFixed(2)}%</span>
                   </td>
                   <td className={cell}>

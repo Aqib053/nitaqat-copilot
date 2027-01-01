@@ -33,7 +33,7 @@ const TEMPLATE = `data:text/csv;charset=utf-8,${encodeURIComponent(
   `\uFEFF${COLUMNS.map(([, name]) => name).join(",")}\nE001,Saudi,9000,2023-01-15,,no,no,yes\nE002,Egyptian,4200,2024-03-01,,no,no,yes\n`,
 )}`;
 
-const cell = "px-4 py-2 text-start";
+const cell = "px-4 py-2 text-start max-sm:px-2 max-sm:text-xs";
 const table = "w-full text-sm";
 const PREVIEW = 5;
 /** Small files parse instantly; this keeps the spinner from flickering past. */
@@ -92,7 +92,7 @@ export function RosterUpload() {
         </div>
 
         {!result ? (
-          <div className="space-y-4 p-6">
+          <div className="space-y-4 p-6 max-sm:p-3">
             {saved && (
               <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <p className="text-muted-foreground">{t("inUse", { file: saved.fileName, count: saved.employees.length })}</p>
@@ -161,7 +161,7 @@ export function RosterUpload() {
           </div>
         ) : (
           <>
-            <div className="space-y-5 p-6">
+            <div className="space-y-5 p-6 max-sm:p-3">
               <h2 className="font-semibold">{t("checkTitle", { file: fileName })}</h2>
 
               {result.missing.length > 0 ? (
@@ -220,17 +220,17 @@ export function RosterUpload() {
                       <thead className="border-b bg-muted/60 text-muted-foreground">
                         <tr>
                           {[columnName("id"), columnName("nationality"), columnName("wage"), columnName("hireDate")].map((name) => (
-                            <th key={name} scope="col" className={`${cell} font-medium whitespace-nowrap`}>{name}</th>
+                            <th key={name} scope="col" className={`${cell} font-medium`}>{name}</th>
                           ))}
                         </tr>
                       </thead>
                       <tbody className="divide-y tabular-nums">
                         {employees.slice(0, PREVIEW).map((e) => (
                           <tr key={e.id}>
-                            <td className={cell}>{e.id}</td>
+                            <td className={`${cell} wrap-anywhere`}>{e.id}</td>
                             <td className={cell}>{e.isSaudi ? t("saudi") : t("nonSaudi")}</td>
                             <td className={cell}>{e.monthlyWage || "–"}</td>
-                            <td className={`${cell} whitespace-nowrap`}>{formatDate(e.hireDate, locale)}</td>
+                            <td className={`${cell} sm:whitespace-nowrap`}>{formatDate(e.hireDate, locale)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -246,7 +246,7 @@ export function RosterUpload() {
               )}
             </div>
 
-            <div className="flex flex-wrap justify-between gap-3 border-t bg-muted/40 px-6 py-4">
+            <div className="flex flex-wrap justify-between gap-3 border-t bg-muted/40 px-6 py-4 max-sm:px-3">
               <Button variant="outline" className="h-10 px-5" onClick={() => setResult(null)}>
                 {t("another")}
               </Button>
