@@ -1,8 +1,8 @@
 import { defineRouting } from "next-intl/routing";
 
 export const routing = defineRouting({
-  locales: ["ar", "en"],
-  defaultLocale: "ar",
-  // Arabic is primary: do not switch on the browser's Accept-Language.
+  locales: ["en", "ar"],
+  defaultLocale: "en",
+  // English by default, whatever the browser's Accept-Language says.
   localeDetection: false,
 });

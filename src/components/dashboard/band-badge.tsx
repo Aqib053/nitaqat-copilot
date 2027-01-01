@@ -15,7 +15,7 @@ export function BandBadge({ band }: { band: Band }) {
   const t = useTranslations("bands");
   return (
     <span
-      className="inline-block rounded-full px-3 py-1 text-sm font-semibold text-white"
+      className="inline-block rounded px-3 py-1 text-sm font-semibold text-white"
       style={{ backgroundColor: BAND_COLORS[band] }}
     >
       {t(band)}

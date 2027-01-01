@@ -8,11 +8,11 @@ Needs Node 22.12+.
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000 (Arabic), /en for English
+npm run dev     # http://localhost:3000 (English), /ar for Arabic
 npm test
 ```
 
-The simulator runs on mock data; no accounts or keys are needed.
+The start page is at `/`, the simulator at `/en/simulator`. Both run on mock data; no accounts or keys are needed.
 
 ## Before real use
 
