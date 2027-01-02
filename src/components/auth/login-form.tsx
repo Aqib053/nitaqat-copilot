@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { MailCheck } from "lucide-react";
+import { LoaderCircle, MailCheck } from "lucide-react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
 import { errorKey } from "@/lib/auth/auth";
@@ -9,8 +9,11 @@ import { supabase } from "@/lib/supabase/client";
 import { configured } from "@/lib/supabase/config";
 
 const input = "h-10 rounded-sm bg-card";
-const primary = "h-11 w-full rounded-sm bg-primary font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60";
+const primary = "flex h-11 w-full items-center justify-center gap-2 rounded-sm bg-primary font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60";
 const link = "w-full text-sm font-medium text-primary underline-offset-4 hover:underline disabled:opacity-60";
+
+/** Long enough for the spinner to read as a step, not a flicker. */
+const SWITCH_MS = 400;
 
 // Read once: a confirmation link arrives as a full page load.
 const subscribe = () => () => {};
@@ -23,6 +26,9 @@ export function LoginForm() {
   const creating = mode === "create";
   const forgot = mode === "forgot";
   const [busy, setBusy] = useState(false);
+  const [switching, setSwitching] = useState(false);
+  /** Kept so it survives moving between the steps. */
+  const [address, setAddress] = useState("");
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
   /** The address an email was sent to. */
   const [sentTo, setSentTo] = useState("");
@@ -56,8 +62,13 @@ export function LoginForm() {
     supabase().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/${locale}/reset` });
 
   const switchTo = (next: typeof mode) => {
-    setMode(next);
+    setSwitching(true);
     setMessage(null);
+    setTimeout(() => {
+      setSentTo("");
+      setMode(next);
+      setSwitching(false);
+    }, SWITCH_MS);
   };
 
   async function resend() {
@@ -124,9 +135,18 @@ export function LoginForm() {
     );
   }
 
+  if (switching) {
+    return (
+      <div role="status" className="grid min-h-72 place-items-center">
+        <LoaderCircle aria-hidden className="size-8 animate-spin text-primary" />
+        <span className="sr-only">{t("wait")}</span>
+      </div>
+    );
+  }
+
   if (sentTo) {
     return (
-      <div className="space-y-4 text-center">
+      <div className="space-y-4 text-center animate-in fade-in duration-300">
         <MailCheck aria-hidden className="mx-auto size-12 text-primary" />
         <div>
           {heading(t("checkTitle"), t(forgot ? "resetSent" : "checkText"))}
@@ -137,10 +157,7 @@ export function LoginForm() {
         <button
           type="button"
           className={primary}
-          onClick={() => {
-            setSentTo("");
-            switchTo("login");
-          }}
+          onClick={() => switchTo("login")}
         >
           {t("backToLogin")}
         </button>
@@ -152,7 +169,7 @@ export function LoginForm() {
   }
 
   return (
-    <>
+    <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
       {creating
         ? heading(t("create"), t("createIntro"))
         : forgot
@@ -182,7 +199,15 @@ export function LoginForm() {
           ))}
         <label className="block space-y-1.5 text-sm font-medium">
           <span>{t("email")}</span>
-          <Input className={input} name="email" type="email" autoComplete="email" required />
+          <Input
+            className={input}
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={address}
+            onChange={(e) => setAddress(e.target.value)}
+          />
         </label>
         {!forgot && (
           <label className="block space-y-1.5 text-sm font-medium">
@@ -211,6 +236,7 @@ export function LoginForm() {
           disabled={busy}
           className={primary}
         >
+          {busy && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
           {busy ? t("wait") : creating ? t("create") : forgot ? t("sendLink") : t("title")}
         </button>
       </form>
@@ -221,6 +247,6 @@ export function LoginForm() {
       >
         {creating ? t("haveAccount") : forgot ? t("backToLogin") : t("noAccount")}
       </button>
-    </>
+    </div>
   );
 }

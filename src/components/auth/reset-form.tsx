@@ -1,5 +1,6 @@
 "use client";
 
+import { LoaderCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -45,7 +46,8 @@ export function ResetForm() {
     <>
       <h1 className="text-xl font-semibold">{t("forgotTitle")}</h1>
       {link === "checking" && (
-        <p role="status" className="mt-4 text-sm text-muted-foreground">
+        <p role="status" className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
+          <LoaderCircle aria-hidden className="size-4 animate-spin" />
           {t("checking")}
         </p>
       )}
@@ -81,8 +83,9 @@ export function ResetForm() {
           <button
             type="submit"
             disabled={busy}
-            className="h-11 w-full rounded-sm bg-primary font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-sm bg-primary font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
           >
+            {busy && <LoaderCircle aria-hidden className="size-4 animate-spin" />}
             {busy ? t("wait") : t("savePassword")}
           </button>
         </form>
