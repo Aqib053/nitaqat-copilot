@@ -1,19 +1,19 @@
 "use client";
 
-import { Bell, ChevronDown, LogOut, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Logo, Wordmark } from "@/components/logo";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Link, usePathname } from "@/i18n/navigation";
 import { PUBLIC_PAGES } from "@/lib/auth/auth";
 import { signOut, useProfile } from "@/lib/auth/session";
-import { Controls, controlClass } from "./controls";
+import { Alerts } from "./alerts";
+import { Controls } from "./controls";
 
-const ALERTS = ["a1", "a2", "a3"] as const;
-const PAGES = ["dashboard", "roster", "eosb"] as const;
-const PLANNED = ["professions", "calendar", "copilot"] as const;
-// Phones and tablets: equal columns with wrapping labels, so nothing scrolls sideways.
-const tab = "flex min-h-12 items-center justify-center gap-1.5 border-b-4 px-1 text-center text-xs sm:text-sm lg:shrink-0 lg:px-4 lg:whitespace-nowrap";
+const PAGES = ["dashboard", "roster", "eosb", "calendar"] as const;
+const PLANNED = ["professions", "copilot"] as const;
+// Phones and tablets: tabs wrap onto a second row, so nothing scrolls sideways.
+const tab = "flex min-h-12 items-center justify-center gap-1.5 border-b-4 px-1 text-center text-xs max-lg:grow max-lg:basis-[30%] sm:text-sm sm:max-lg:basis-0 lg:shrink-0 lg:px-4 lg:whitespace-nowrap";
 
 /** Notice strip, masthead and service bar. The home page has no service bar; log in has no account menu either. */
 export function SiteHeader() {
@@ -41,23 +41,7 @@ export function SiteHeader() {
             <Controls />
             {signedIn && (
               <>
-            <Popover>
-              <PopoverTrigger className={`${controlClass} relative`} aria-label={t("alerts")}>
-                <Bell className="size-4" />
-                <span className="absolute -end-1 -top-1 grid size-5 place-items-center rounded-full bg-red-700 text-xs text-white">
-                  {ALERTS.length}
-                </span>
-              </PopoverTrigger>
-              <PopoverContent align="end" className="w-72 gap-0 rounded-sm p-0">
-                <p className="border-b px-3 py-2 font-semibold">{t("alerts")}</p>
-                <ul className="divide-y">
-                  {ALERTS.map((key) => (
-                    <li key={key} className="px-3 py-2 text-sm">{t(key)}</li>
-                  ))}
-                </ul>
-                <p className="border-t px-3 py-2 text-xs text-muted-foreground">{t("demo")}</p>
-              </PopoverContent>
-            </Popover>
+            <Alerts />
             <Popover>
               <PopoverTrigger className="group flex shrink-0 items-center gap-3 border-s ps-3 text-start">
                 <span className="grid size-10 place-items-center rounded-full bg-primary text-primary-foreground">
@@ -98,7 +82,7 @@ export function SiteHeader() {
 
       {signedIn && !home && (
       <nav aria-label={nav("menu")} className="bg-[#0a4d33] text-white">
-        <div className="grid grid-cols-4 lg:flex lg:px-2">
+        <div className="flex flex-wrap lg:flex-nowrap lg:px-2">
           <Link href="/" className={`${tab} border-transparent hover:bg-white/10`}>
             {nav("home")}
           </Link>

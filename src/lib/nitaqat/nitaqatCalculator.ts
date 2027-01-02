@@ -28,6 +28,8 @@ export const DEFAULT_RULES: NitaqatRules = {
   windowWeeks: 26,
 };
 
+export type DocumentType = "iqama" | "workPermit" | "passport" | "contract";
+
 export interface Employee {
   id: string;
   isSaudi: boolean;
@@ -41,6 +43,8 @@ export interface Employee {
   isPartTime?: boolean;
   /** Saudis without an authenticated Qiwa contract do not count. Default true. */
   qiwaDocumented?: boolean;
+  /** Expiry dates of documents, for the compliance calendar. Not part of the ratio. */
+  expiry?: Partial<Record<DocumentType, string>>;
 }
 
 export type Band = "red" | "lowGreen" | "mediumGreen" | "highGreen" | "platinum";

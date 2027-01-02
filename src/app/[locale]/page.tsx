@@ -102,7 +102,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
           <p className="mt-1 text-sm text-muted-foreground">{t("servicesLead")}</p>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map(([key, Icon]) => {
-              const href = key === "dashboard" || key === "roster" || key === "eosb" ? (`/${key}` as const) : null;
+              const href = key === "dashboard" || key === "roster" || key === "eosb" || key === "calendar" ? (`/${key}` as const) : null;
               return (
                 <li
                   key={key}
