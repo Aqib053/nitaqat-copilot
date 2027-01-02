@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Logo, Wordmark } from "@/components/logo";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Link, usePathname } from "@/i18n/navigation";
+import { PUBLIC_PAGES } from "@/lib/auth/auth";
 import { signOut, useProfile } from "@/lib/auth/session";
 import { Controls, controlClass } from "./controls";
 
@@ -22,7 +23,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const session = useProfile();
   const locale = useLocale();
-  const signedIn = pathname !== "/login";
+  const signedIn = !PUBLIC_PAGES.includes(pathname.slice(1));
   const home = pathname === "/";
 
   return (
