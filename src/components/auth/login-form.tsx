@@ -19,10 +19,12 @@ const subscribe = () => () => {};
 export function LoginForm() {
   const t = useTranslations("login");
   const locale = useLocale();
-  const [creating, setCreating] = useState(false);
+  const [mode, setMode] = useState<"login" | "create" | "forgot">("login");
+  const creating = mode === "create";
+  const forgot = mode === "forgot";
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
-  /** The address a confirmation email was sent to. */
+  /** The address an email was sent to. */
   const [sentTo, setSentTo] = useState("");
   const query = useSyncExternalStore(subscribe, () => window.location.search, () => "");
   const params = new URLSearchParams(query);
@@ -32,7 +34,7 @@ export function LoginForm() {
     : params.has("code")
       ? { text: t("confirmed"), error: false }
       : null;
-  const shown = message ?? (creating ? null : notice);
+  const shown = message ?? (mode === "login" ? notice : null);
 
   // A full load on purpose: the proxy has to see the new session cookie.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -50,9 +52,19 @@ export function LoginForm() {
 
   const emailRedirectTo = () => `${window.location.origin}/${locale}/login`;
 
+  const sendReset = (email: string) =>
+    supabase().auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/${locale}/reset` });
+
+  const switchTo = (next: typeof mode) => {
+    setMode(next);
+    setMessage(null);
+  };
+
   async function resend() {
     setBusy(true);
-    const { error } = await supabase().auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: emailRedirectTo() } });
+    const { error } = forgot
+      ? await sendReset(sentTo)
+      : await supabase().auth.resend({ type: "signup", email: sentTo, options: { emailRedirectTo: emailRedirectTo() } });
     setBusy(false);
     setMessage(error ? { text: t(errorKey(error.code)), error: true } : { text: t("resent"), error: false });
   }
@@ -63,6 +75,13 @@ export function LoginForm() {
     const password = String(form.get("password"));
     setBusy(true);
     setMessage(null);
+    if (forgot) {
+      const { error } = await sendReset(email);
+      setBusy(false);
+      if (error) setMessage({ text: t(errorKey(error.code)), error: true });
+      else setSentTo(email);
+      return;
+    }
     const { data, error } = creating
       ? await supabase().auth.signUp({
           email,
@@ -110,7 +129,7 @@ export function LoginForm() {
       <div className="space-y-4 text-center">
         <MailCheck aria-hidden className="mx-auto size-12 text-primary" />
         <div>
-          {heading(t("checkTitle"), t("checkText"))}
+          {heading(t("checkTitle"), t(forgot ? "resetSent" : "checkText"))}
           <p dir="ltr" className="mt-1 font-semibold wrap-anywhere">{sentTo}</p>
         </div>
         <p className="text-sm text-muted-foreground">{t("checkSpam")}</p>
@@ -120,8 +139,7 @@ export function LoginForm() {
           className={primary}
           onClick={() => {
             setSentTo("");
-            setCreating(false);
-            setMessage(null);
+            switchTo("login");
           }}
         >
           {t("backToLogin")}
@@ -135,7 +153,11 @@ export function LoginForm() {
 
   return (
     <>
-      {creating ? heading(t("create"), t("createIntro")) : heading(t("title"), t("intro"))}
+      {creating
+        ? heading(t("create"), t("createIntro"))
+        : forgot
+          ? heading(t("forgotTitle"), t("forgotIntro"))
+          : heading(t("title"), t("intro"))}
       <form
         className="mt-5 space-y-4"
         onSubmit={(e) => {
@@ -162,18 +184,25 @@ export function LoginForm() {
           <span>{t("email")}</span>
           <Input className={input} name="email" type="email" autoComplete="email" required />
         </label>
-        <label className="block space-y-1.5 text-sm font-medium">
-          <span>{t("password")}</span>
-          <Input
-            className={input}
-            name="password"
-            type="password"
-            autoComplete={creating ? "new-password" : "current-password"}
-            required
-            minLength={creating ? 8 : undefined}
-          />
-          {creating && <span className="block text-xs font-normal text-muted-foreground">{t("passwordHint")}</span>}
-        </label>
+        {!forgot && (
+          <label className="block space-y-1.5 text-sm font-medium">
+            <span>{t("password")}</span>
+            <Input
+              className={input}
+              name="password"
+              type="password"
+              autoComplete={creating ? "new-password" : "current-password"}
+              required
+              minLength={creating ? 8 : undefined}
+            />
+            {creating && <span className="block text-xs font-normal text-muted-foreground">{t("passwordHint")}</span>}
+          </label>
+        )}
+        {mode === "login" && (
+          <button type="button" className={`${link} text-end`} onClick={() => switchTo("forgot")}>
+            {t("forgot")}
+          </button>
+        )}
 
         {status}
 
@@ -182,18 +211,15 @@ export function LoginForm() {
           disabled={busy}
           className={primary}
         >
-          {busy ? t("wait") : creating ? t("create") : t("title")}
+          {busy ? t("wait") : creating ? t("create") : forgot ? t("sendLink") : t("title")}
         </button>
       </form>
       <button
         type="button"
         className={`mt-3 ${link}`}
-        onClick={() => {
-          setCreating(!creating);
-          setMessage(null);
-        }}
+        onClick={() => switchTo(mode === "login" ? "create" : "login")}
       >
-        {creating ? t("haveAccount") : t("noAccount")}
+        {creating ? t("haveAccount") : forgot ? t("backToLogin") : t("noAccount")}
       </button>
     </>
   );

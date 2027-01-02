@@ -4,10 +4,12 @@ import { errorKey, needsLogin, profileOf } from "./auth";
 describe("needsLogin", () => {
   const locales = ["en", "ar"];
 
-  it("protects every localised page except log-in", () => {
+  it("protects every localised page except log-in and password reset", () => {
     expect(needsLogin("/en", locales)).toBe("en");
     expect(needsLogin("/ar/dashboard", locales)).toBe("ar");
     expect(needsLogin("/en/login", locales)).toBeNull();
+    // The emailed link arrives signed out; the code in it is exchanged in the browser.
+    expect(needsLogin("/en/reset", locales)).toBeNull();
   });
 
   it("leaves paths without a locale to the locale redirect", () => {
@@ -24,6 +26,7 @@ describe("errorKey", () => {
     expect(errorKey("email_not_confirmed")).toBe("errorUnconfirmed");
     expect(errorKey("over_email_send_rate_limit")).toBe("errorRateLimit");
     expect(errorKey("over_request_rate_limit")).toBe("errorRateLimit");
+    expect(errorKey("same_password")).toBe("errorSame");
   });
 
   it("falls back to a general message", () => {
