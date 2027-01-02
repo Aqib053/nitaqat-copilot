@@ -7,7 +7,7 @@
     "dashboard": "Dashboard",
     "roster": "Roster upload",
     "professions": "Profession quotas",
-    "calendar": "Compliance calendar",
+    "calendar": "Calendar",
     "copilot": "Labor law assistant",
     "soon": "Soon",
     "menu": "Menu",
@@ -37,11 +37,13 @@
   "topbar": {
     "theme": "Toggle dark mode",
     "alerts": "Alerts",
-    "demo": "Sample alerts, not live data",
-    "a1": "3 Iqamas expire within 30 days",
-    "a2": "Accounting quota needs review",
-    "a3": "2 contracts renew automatically next month",
-    "logout": "Log out"
+    "demo": "Demo company, not your data",
+    "logout": "Log out",
+    "expired": "{count, plural, one {# document has expired} other {# documents have expired}}",
+    "soon": "{count, plural, one {# document expires within 30 days} other {# documents expire within 30 days}}",
+    "later": "{count, plural, one {# more within 90 days} other {# more within 90 days}}",
+    "noAlerts": "Nothing expires in the next 90 days.",
+    "openCalendar": "Open calendar"
   },
   "gauge": "Position across Nitaqat bands",
   "landing": {
@@ -49,7 +51,7 @@
     "title": "Check your Nitaqat position before you hire",
     "lead": "Upload your employee list or use the demo company. Test hires and resignations and see how many Saudi hires the next band needs.",
     "services": "Services",
-    "servicesLead": "The dashboard, roster upload and end-of-service calculator work today. The other services are being built.",
+    "servicesLead": "The dashboard, roster upload, end-of-service calculator and calendar work today. The other services are being built.",
     "stats": "Demo company today",
     "ratio": "Saudization",
     "band": "Band",
@@ -167,7 +169,7 @@
     "remove": "Remove and use demo data",
     "template": "Download template",
     "choose": "Excel or CSV file",
-    "privacy": "The file is read in this browser. Only employee ID, Saudi or not, wage, dates and flags are saved to your company's account, until you remove them.",
+    "privacy": "The file is read in this browser. Only employee ID, Saudi or not, wage, dates (including document expiry) and flags are saved to your company's account, until you remove them.",
     "leavers": "Include people who left in the last 26 weeks, with their end date. Without them the 26-week average is wrong.",
     "tooBig": "The file is larger than 5 MB.",
     "unreadable": "This file could not be read. Save it as .xlsx or .csv and try again.",
@@ -200,7 +202,11 @@
       "endDate": "First day no longer employed.",
       "disabled": "yes or no",
       "partTime": "yes or no",
-      "qiwa": "yes or no. Empty means yes."
+      "qiwa": "yes or no. Empty means yes.",
+      "iqama": "Gregorian date.",
+      "workPermit": "Gregorian date.",
+      "passport": "Gregorian date.",
+      "contract": "When the current contract ends."
     },
     "drop": "Drop the file here, or click to choose",
     "formats": "Excel (.xlsx, .xls) or CSV, up to 5 MB",
@@ -217,7 +223,8 @@
     "preview": "First {count} rows as read",
     "notRemoved": "The roster could not be removed. Check your connection and try again.",
     "loading": "Loading your data…",
-    "loadFailed": "Your saved roster could not be loaded, so the demo company is shown. Reload to try again."
+    "loadFailed": "Your saved roster could not be loaded, so the demo company is shown. Reload to try again.",
+    "datesIgnored": "{count, plural, one {# document date could not be read and was ignored. The employee is still imported.} other {# document dates could not be read and were ignored. Those employees are still imported.}}"
   },
   "eosb": {
     "title": "End-of-service calculator",
@@ -255,5 +262,32 @@
     "empty": "Enter the wage and both dates to see the award.",
     "badDates": "The last working day is before the hire date.",
     "disclaimer": "An estimate, not legal advice. It does not include unpaid salary, leave or deductions, and a contract may treat commissions differently (Art. 86)."
+  },
+  "calendar": {
+    "title": "Compliance calendar",
+    "upload": "Upload roster",
+    "yours": "From your roster, as of {date}.",
+    "demo": "Demo company, as of {date}.",
+    "expired": "Expired",
+    "d30": "Within 30 days",
+    "d60": "31 to 60 days",
+    "d90": "61 to 90 days",
+    "list": "Due documents",
+    "listHint": "{count, plural, one {# document} other {# documents}}",
+    "document": "Document",
+    "allDocuments": "All documents",
+    "iqama": "Iqama",
+    "workPermit": "Work permit",
+    "passport": "Passport",
+    "contract": "Contract",
+    "employee": "Employee ID",
+    "expires": "Expires",
+    "status": "Status",
+    "overdue": "{days, plural, one {# day ago} other {# days ago}}",
+    "daysLeft": "{days, plural, =0 {Today} one {# day left} other {# days left}}",
+    "none": "Nothing due in this view.",
+    "more": "{count} more not shown. Filter to narrow the list.",
+    "noDatesTitle": "No expiry dates yet",
+    "noDates": "Add any of these columns to your roster and upload it again: Iqama expiry, Work permit expiry, Passport expiry, Contract end."
   }
 }

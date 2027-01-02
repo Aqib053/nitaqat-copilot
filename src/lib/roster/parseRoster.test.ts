@@ -73,3 +73,24 @@ describe("parseRoster", () => {
     expect(parseRoster([]).missing).toEqual(["nationality", "wage", "hireDate"]);
   });
 });
+
+describe("document expiry dates", () => {
+  const header = ["Nationality", "Monthly wage", "Hire date", "Iqama expiry", "Work permit expiry", "Passport expiry", "Contract end"];
+
+  it("reads the four optional dates", () => {
+    const { employees, warnings } = parseRoster([header, ["Indian", "", "2023-01-15", "2027-02-01", "15/03/2027", "", "2027-12-31"]]);
+    expect(warnings).toEqual([]);
+    expect(employees[0].expiry).toEqual({ iqama: "2027-02-01", workPermit: "2027-03-15", contract: "2027-12-31" });
+  });
+
+  it("keeps the employee when a document date is unreadable, so the ratio is unchanged", () => {
+    const { employees, errors, warnings } = parseRoster([header, ["Indian", "", "2023-01-15", "1448-05-01", "soon", "", ""]]);
+    expect(errors).toEqual([]);
+    expect(employees).toHaveLength(1);
+    expect(employees[0]).not.toHaveProperty("expiry");
+    expect(warnings).toEqual([
+      { row: 2, field: "iqama", code: "hijri" },
+      { row: 2, field: "workPermit", code: "invalid" },
+    ]);
+  });
+});

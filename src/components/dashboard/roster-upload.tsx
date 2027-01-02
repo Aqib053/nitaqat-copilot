@@ -27,10 +27,14 @@ const COLUMNS: [Field, string, boolean][] = [
   ["disabled", "Disabled", false],
   ["partTime", "Part time", false],
   ["qiwa", "Qiwa contract", false],
+  ["iqama", "Iqama expiry", false],
+  ["workPermit", "Work permit expiry", false],
+  ["passport", "Passport expiry", false],
+  ["contract", "Contract end", false],
 ];
 // The byte-order mark makes Excel open it as UTF-8.
 const TEMPLATE = `data:text/csv;charset=utf-8,${encodeURIComponent(
-  `\uFEFF${COLUMNS.map(([, name]) => name).join(",")}\nE001,Saudi,9000,2023-01-15,,no,no,yes\nE002,Egyptian,4200,2024-03-01,,no,no,yes\n`,
+  `\uFEFF${COLUMNS.map(([, name]) => name).join(",")}\nE001,Saudi,9000,2023-01-15,,no,no,yes,,,2029-05-01,2027-12-31\nE002,Egyptian,4200,2024-03-01,,no,no,yes,2027-03-01,2027-03-01,2028-08-15,2027-02-28\n`,
 )}`;
 
 const cell = "px-4 py-2 text-start max-sm:px-2 max-sm:text-xs";
@@ -214,6 +218,19 @@ export function RosterUpload() {
                   {result.errors.length > SHOWN && (
                     <p className="text-xs text-muted-foreground">{t("moreErrors", { count: result.errors.length - SHOWN })}</p>
                   )}
+                </div>
+              )}
+
+              {result.warnings.length > 0 && (
+                <div role="status" className="space-y-1 text-sm text-amber-700 dark:text-amber-400">
+                  <p className="font-medium">{t("datesIgnored", { count: result.warnings.length })}</p>
+                  <ul className="text-xs">
+                    {result.warnings.slice(0, PREVIEW).map((w) => (
+                      <li key={`${w.row}-${w.field}`}>
+                        {t("row")} {w.row}, {columnName(w.field)}: {t(`errors.${w.code}`)}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               )}
 

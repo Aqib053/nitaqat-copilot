@@ -1,6 +1,6 @@
-import type { Employee } from "@/lib/nitaqat/nitaqatCalculator";
+import type { DocumentType, Employee } from "@/lib/nitaqat/nitaqatCalculator";
 
-export type Field = "id" | "nationality" | "wage" | "hireDate" | "endDate" | "disabled" | "partTime" | "qiwa";
+export type Field = "id" | "nationality" | "wage" | "hireDate" | "endDate" | "disabled" | "partTime" | "qiwa" | DocumentType;
 export type ErrorCode = "required" | "invalid" | "hijri" | "beforeHire" | "duplicate";
 export interface RowError {
   /** Row number as the spreadsheet shows it; the header is row 1. */
@@ -11,6 +11,8 @@ export interface RowError {
 export interface ParsedRoster {
   employees: Employee[];
   errors: RowError[];
+  /** Document dates that were ignored. The employee is still imported. */
+  warnings: RowError[];
   /** Required columns that were not found. Nothing is imported if any is missing. */
   missing: Field[];
 }
@@ -25,7 +27,12 @@ const HEADERS: Record<Field, string[]> = {
   disabled: ["disabled", "disability", "ذوإعاقة", "إعاقة"],
   partTime: ["parttime", "دوامجزئي"],
   qiwa: ["qiwacontract", "qiwadocumented", "عقدقوى"],
+  iqama: ["iqamaexpiry", "iqamaexpirydate", "انتهاءالإقامة"],
+  workPermit: ["workpermitexpiry", "workpermitexpirydate", "انتهاءرخصةالعمل"],
+  passport: ["passportexpiry", "passportexpirydate", "انتهاءجوازالسفر"],
+  contract: ["contractend", "contractenddate", "contractexpiry", "انتهاءالعقد"],
 };
+const DOCUMENTS: DocumentType[] = ["iqama", "workPermit", "passport", "contract"];
 const REQUIRED: Field[] = ["nationality", "wage", "hireDate"];
 
 const SAUDI = new Set(["saudi", "saudiarabian", "saudiarabia", "sa", "sau", "ksa", "سعودي", "سعودية", "السعودية"]);
@@ -82,7 +89,8 @@ export function parseRoster(rows: unknown[][]): ParsedRoster {
   const missing = REQUIRED.filter((field) => columns[field] === undefined);
   const employees: Employee[] = [];
   const errors: RowError[] = [];
-  if (missing.length) return { employees, errors, missing };
+  const warnings: RowError[] = [];
+  if (missing.length) return { employees, errors, warnings, missing };
 
   const seen = new Set<string>();
 
@@ -129,6 +137,14 @@ export function parseRoster(rows: unknown[][]): ParsedRoster {
     if (seen.has(id)) return void fail("id", "duplicate");
     seen.add(id);
 
+    const expiry: Partial<Record<DocumentType, string>> = {};
+    for (const type of DOCUMENTS) {
+      if (!latin(raw(type))) continue;
+      const parsed = parseDate(raw(type));
+      if (parsed === "hijri" || parsed === null) warnings.push({ row, field: type, code: parsed ?? "invalid" });
+      else expiry[type] = parsed;
+    }
+
     employees.push({
       id,
       isSaudi,
@@ -138,8 +154,9 @@ export function parseRoster(rows: unknown[][]): ParsedRoster {
       ...(isDisabled && { isDisabled }),
       ...(isPartTime && { isPartTime }),
       ...(qiwa === false && { qiwaDocumented: false }),
+      ...(Object.keys(expiry).length > 0 && { expiry }),
     });
   });
 
-  return { employees, errors, missing };
+  return { employees, errors, warnings, missing };
 }
